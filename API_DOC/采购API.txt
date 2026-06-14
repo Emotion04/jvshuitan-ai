@@ -1,0 +1,525 @@
+## API: /open/purchase/query
+描述: 采购单查询
+
+入参:
+page_index:     integer, 可选, 示例值: 1, 第几页, 从1开始
+page_size:      integer, 可选, 示例值: 30, 默认30, 最大不超过50
+modified_begin: string, 可选, 示例值: 2021-12-02 00:00:00, 修改起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天, 与外部单号不能同时为空
+modified_end:   string, 可选, 示例值: 2021-12-09 00:00:00, 修改结束时间, 和起始时间必须同时存在, 时间间隔不能超过七天, 与外部单号不能同时为空
+so_ids:         array, 可选, 外部单号, 对应采购单管理页面外部单号(对应采购单上传的external_id), 和时间段不能同时为空
+  - so_id:      string, 可选
+po_ids:         array, 可选, 采购单号, 与时间查询条件不能同时为空
+  - po_id:      string, 可选
+is_lock:        string, 可选, 示例值: true, 是否返回运营云仓信息
+status:         string, 可选, 示例值: WaitConfirm, 采购单状态(Creating:草拟,WaitConfirm:待审核,Confirmed:已确认,WaitDeliver:待发货,WaitReceive:待收货,Finished:完成,Cancelled:作废)
+statuss:        array, 可选, 采购单状态(可传多个:Creating:草拟,WaitConfirm:待审核,Confirmed:已确认,WaitDeliver:待发货,WaitReceive:待收货,Finished:完成,Cancelled:作废)
+  - status:     string, 可选
+
+出参:
+参数接口           参数类型   示例值                           说明
+                   object
+code               integer    0                          错误码
+msg                string     执行成功                    错误描述
+data               object
+  page_size        integer    2                          每页多少条
+  page_index       integer    1                          第几页
+  data_count       integer    2                          总条数
+  page_count       integer    1                          总页数
+  has_next         boolean    false                      是否有下一页
+  datas            array
+                   object
+    po_date        string     2021-11-1815:31:49         采购日期
+    po_id          integer    113622                     采购单号
+    so_id          string                                外部单号(对应采购单管理页面外部单号且对应采购单上传的external_id)
+    remark         string                                备注
+    status         string     Confirmed                  状态(Creating:草拟,WaitConfirm:待审核,Confirmed:已确认,Finished:完成,Cancelled:作废, Delete:删除)
+    supplier_id    integer    763                        供应商编码
+    seller         string     广州许诺化妆品有限公司123   供应商名称
+    tax_rate       integer                                税率
+    purchaser_name string     肺棘                       采购员
+    send_address   string     上海上海市浦东新区华业公寓   送货地址
+    plat_so_id     string     1688线上采购单号            1688线上采购单号
+    outer_status   string                                1688线上采购状态
+    member_id      string                                1688线上Id
+    member_name_1688 string                              1688线上采购账号(开了基础设置:Alibaba.Purchase)
+    online_purchase_memos string                         1688线上采购备忘(开了基础设置:Alibaba.Purchase 且 开了统一开关: cb.show wpurchase)
+    term           string                                合同条款
+    item_type      string     成品                       商品类型
+    items          array
+                   object
+      sku_id       string     1234560                    商品编码
+      name         string     羊毛双面围巾                商品名称
+      qty          integer    1                          数量, 非实际入库数量, 如需获取实际入库数量请调用采购入库查询接口, 对应采购入库单(已入库状态)的商品明细数量
+      plan_arive_qty integer                             协议到货数量
+      price        number     5999.4                     单价
+      i_id         string     102025                     款号
+      po_id        integer    113622                     采购单编号
+      poi_id       integer    620961                     采购单明细编号
+      delivery_date string                               协议到货日期
+      remark       string                                备注
+      tax_rate     number                                税率
+      qc_qty       number                                质检数
+      qc_quality_qty number                              质检正品数
+      qc_defective_qty number                             质检次品数
+      inQty        number                                已入库数
+      return_qty   number                                退货数
+      is_delivery  number                                是否上架: 2:全部上架 1部分上架 0未上架
+      labels       string                                多标签
+      confirm_date string     2021-11-1817:43:20         审核生效日期
+      finish_time  string                                完成日期
+      modified     string                                修改时间
+      wms_co_id    integer    0                          分仓编码 (非分仓编码比如空值或者0都是主仓的)
+      receive_status string                               收货状态:Timeout:预计收货超时,Received:全部入库,Part_Received:部分入库,Not_Received:未入库
+      more_rate    number     0.0                        溢装比
+      freight      number                                运费
+      lock_lwh_id  number                                运营云仓编码 (入参是否返回运营云仓信息字段传true才会返回) 采购界面指定运营云仓时返回
+      lock_priority_json string  "[\"149\"]"               运营云仓编码 (采购单由 运营云仓 采购申请 生成时返回)
+      merge_po_id  string                                汇总采购单号
+      source_o_id  number                                来源单号
+      payment_method string                               支付方式 (CurrentSettlement: 现结-立付; MonthlyStatement: 账期结算; CashOnDelivery: 现结-到付)
+    logistics      array
+                   object
+      l_id         string                                物流单号
+      logistics_company string                            物流公司
+      receiver_name string                                收件人姓名
+      receiver_phone string                                收件人电话
+
+## API: /open/jushuitan/purchase/upload
+描述: 采购单上传
+
+入参:
+is_confirm:     boolean, 可选, 示例值: true, 是否自动确认单据
+wms_co_id:      integer, 可选, 分仓编号
+supplier_id:    integer, 必填, 示例值: 3726343, 供应商编码
+item_type:      string, 可选, 示例值: 半成品, 商品类型:成品/半成品/原材料
+external_id:    string, 必填, 示例值: 202106071848, 外部单号(单据上传成功之后对应页面外部单号)
+remark:         string, 可选, 示例值: 测试, 备注(如果不传字段key也不要传)；可更新非作废、非完成状态的采购单
+term:           string, 可选, 合同条款
+send_address:   string, 可选, 送货地址
+purchase_name:  string, 可选, 采购人
+tax_rate:       integer, 可选, 示例值: 0, 税率, 17%时请传17
+more_rate:      integer, 可选, 溢装比例, 传1就是1%
+po_date:        string, 可选, 示例值: 2020-3-22 00:00:00, 采购日期
+items:          array, 必填, 明细列表
+    sku_id:     string, 必填, 示例值: CU-1, 商品编码
+    qty:        integer, 必填, 示例值: 100, 数量
+    price:      number, 可选, 示例值: 20, 价格
+    remark:     string, 可选, 明细备注；可更新非作废、非完成状态的采购单
+    tax_rate:   integer, 可选, 示例值: 0, 商品明细税率, 17%时请传17
+    plan_arrive_qty: number, 可选, 协议到货数量
+    plan_arrive_date: string, 可选, 协议到货时间
+    batch_id:   string, 可选, 批次号(需要开启生产批次开关)
+    produced_date: string, 可选, 批次生产日期
+    expiration_date: string, 可选, 批次有效期
+    l_id:       string, 可选, 示例值: 123, 物流单号；可更新非废、非完成状态的采购单
+    logistics_company: string, 可选, 示例值: 滴滴, 物流公司；可更新非作废、非完成状态的采购单
+    receiver_state: string, 可选, 省
+    receiver_city: string, 可选, 市
+    receiver_district: string, 可选, 区县(省市区都填写地址默认填写的省市区如不填写取仓库的省市区)
+    freight:    number, 可选, 运费
+labels:         array, 可选, 标签
+  - label:      string, 可选
+lock_lwh_id:    number, 可选, 运营云仓编码
+is_edit:        boolean, 可选, 是否更新单据(true才会更新)
+payment_method: string, 可选, 付款方式(CurrentSettlement 现结-立付 CashOnDelivery 现结-到付 MonthlyStatement 账期结算)
+accounting_period_days: string, 可选, 账期天数(付款方式有值才起效)
+
+出参:
+参数接口         参数类型   示例值         说明
+                 object
+code             integer    0              错误码
+msg              string     执行成功        错误描述
+data             object
+  data           object
+    po_id        integer    2842           聚水潭采购单号
+    external_id  string     202003241670   外部采购单号(单据上传成功之后对应页面外部单号)
+
+## API: /open/supplier/upload
+描述: 供应商上传
+入参:
+address:               string, 可选, 地址, 可更新
+begin_date:            string, 可选, 示例值:2020-01-0314:34:40, 发展日期, 可更新
+contacts:              string, 可选, 联系人, 可更新
+enabled:               boolean, 必填, 示例值:true, 是否生效, 可更新
+mobile:                string, 可选, 手机, 可更新
+name:                  string, 必填, 示例值:测试111, 供应商名称, 可更新
+phone:                 string, 可选, 电话, 可更新
+accounting_period_days:number, 可选, 示例值:10, 账期天数
+tax_rate:              number, 可选, 示例值:1.5, 税率
+payment_method:        string, 可选, 示例值:CurrentSettlement, 付款方式(CurrentSettlement-现结;付CashOnDelivery-现结-到付;MonthlyStatement-账期结算)
+remark:                string, 可选, 示例值:备注1, 备注1, 可更新
+remark2:               string, 可选, 示例值:备注2, 备注2, 可更新
+remark3:               string, 可选, 示例值:备注3, 备注3, 可更新
+supplier_code:         string, 必填, 示例值:供应商编码1254, 供应商编码, 可更新
+depositbank:           string, 可选, 开户银行, 可更新
+bankaccount:           string, 可选, 账户名称, 可更新
+accountnumber:         string, 可选, 银行账号, 可更新
+group:                 string, 可选, 供应商分类, 可更新
+business_registration_num:string,可选, 工商登记号
+establish_date:        string, 可选, 成立日期(时间格式)
+registered_capital:    number, 可选, 注册资本
+taxpayer_identification_num:string,可选, 纳税人识别号
+unified_social_credit_code:string,可选, 统一社会信用代码
+business_scope:        string, 可选, 经营范围
+出参:
+参数接口   类型       示例值                          说明
+ -         object
+  code    integer    0                               错误码
+  msg     string     执行成功                        错误描述
+  data    object
+    page_size   integer  2                           每页多少条
+    page_index  integer  1                           第几页
+    data_count  integer  2                           总条数
+    page_count  integer  1                           总页数
+    has_next    boolean  false                       是否有下一页
+    datas       array    数据集合
+      -         object
+        id        integer  3726342                    供应商内部编码 erp唯一
+        issuccess boolean  true                       是否成功
+        msg       string   name[测试111];supplier_code[供应商编码1254]新增成功! 提示信息
+        name      string   测试111                     供应商名称
+        supplier_code string 供应商编码1254           供应商编码
+
+## API: /open/supplier/query
+描述: 供应商查询
+入参:
+  supplier_codes:  array, 可选, 供应商编码列表
+    -              string, 可选, 供应商编码
+  page_index:      integer, 可选, 示例值:1, 第几页, 从1开始
+  page_size:       integer, 可选, 示例值:30, 默认30, 最大不超过500
+  modified_begin:  string, 可选, 示例值:2021-12-0215:55:06, 修改起始时间; 当supplier_ids、names、supplier_codes同时为空时, 修改时间必填, 且时间跨度不能超过1天
+  modified_end:    string, 可选, 示例值:2021-12-0915:55:06, 修改结束时间; 当supplier_ids、names、supplier_codes同时为空时, 修改时间必填, 且时间跨度不能超过1天
+  supplier_ids:    array, 可选, 供应商内部编码列表(最大50条)
+    -              integer, 可选, 供应商内部编码
+  names:           array, 可选, 供应商名称列表(最大50条)
+    -              string, 可选, 供应商名称
+出参:
+参数接口                    类型       示例值                          说明
+-                        object
+  code                  integer     0                               错误码
+  msg                   string      执行成功                         错误描述
+  data                  object
+    page_size           integer         2                           每页多少条
+    page_index          integer         1                           第几页
+    data_count          integer         2                           总条数
+    page_count          integer         1                           总页数
+    has_next            boolean       false                       是否有下一页
+    datas               array         数据集合
+      -                 object
+        supplier_id    integer          63316                       供应商内部编码
+        supplier_code  string       xincheng                        供应商编码
+        name           string       辛橙                              供应商名称
+        modified       string   2020-04-2409:16:43                  修改时间
+        remark         string                                       备注1
+        remark2        string                                       备注2
+        remark3        string                                       备注3
+        group          string       啦啦啦                           供应商分类
+        enabled        boolean                                      是否启用, true: 启用, false: 未启用
+        depositbank    string                                       开户银行
+        bankaccount    string                                       账户名称
+        acountnumber   string                                       银行账号
+
+## API: /open/jushuitan/manufacture/query
+描述: 加工单查询
+入参:
+page_index:  integer, 可选, 示例值:1, 第几页, 从1开始
+page_size:   integer, 可选, 示例值:30, 每页多少条, 默认20条, 最大100条
+start_time:  string, 必填, 示例值:2022-02-1715:55:06, 起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天
+end_time:    string, 必填, 示例值:2022-02-2315:55:06, 结束时间, 和起始时间必须同时存在, 时间间隔不能超过七天
+date_type:   integer, 可选, 示例值:0, 默认0; 0=修改时间, 1=创建时间, 2=加工日期
+so_ids:      array, 可选, 外部单号列表, 最大20, 和开始时间, 结束时间不能同时为空
+  -          string, 可选, 外部单号
+mo_ids:      array, 可选, 加工单号列表, 最大20, 和开始时间, 结束时间不能同时为空
+  -          string, 可选, 加工单号
+statusList:  array, 可选, 状态列表, 和开始时间, 结束时间不能同时为空
+  -          string, 可选, 状态:Creating-草稿,WaitConfirm-待审核,Confirmed-已确认,Finished-完成,Cancelled-作废
+出参:
+参数接口                类型       示例值   说明
+code                    integer    0     错误码
+msg                     string           错误信息
+data                    object
+  page_size             integer          每页多少条
+  page_index            integer          第几页
+  has_next              boolean          是否有下一页
+  page_count            integer          总页数
+  data_count            integer          总条数
+  datas                 array            数据集合
+    -                   object
+      po_id             integer         加工单号
+      po_date           string          加工日期
+      seller            string          加工工厂
+      send_address      string          送货地址
+      term              string          合同条款
+      status            string          状态; WaitConfirm=待审核; Confirmed=已确认; Finished=完成; Cancelled=作废
+      purchaser_name    string          下单人
+      labels            string          标签
+      print_count       integer         打印次数
+      sub_type          string          加工种类
+      weight            number          预估重量
+      volume            number          预估体积
+      wms_co_id         integer         加工仓储方编号
+      receipt_wms_co_id integer         收货仓储方编号
+      modified          string          修改时间
+      created           string          创建时间
+      items             array           成品集合
+        -               object
+          pic               string       图片
+          sku_id            string       商品编码
+          name              string       商品名称
+          properties_value  string       颜色及规格
+          i_id              string       款式编码
+          qty               integer      数量
+          plan_arrive_qty   integer      预计完成加工数
+          delivery_date     string       预计加工完成时间
+          price             number       物料成本
+          processing_charges number      加工费
+          amount            number      总金额
+          remark            string      备注
+          io_qty            integer     已入库数
+      raws              array           原料集合
+        -               object
+          pic               string      图片
+          sku_id            string      商品编码
+          name              string      商品名称
+          properties_value  string      颜色及规格
+          qty               integer     数量
+          remark            string      备注
+      batchs            array           批次集合
+        -               object
+          batch_no          string      批次号
+          sku_id            string      商品编码
+          qty               integer     数量
+          product_date      string      批次日期
+          supplier_id       integer     供应商编号
+          supplier_name     string      供应商名称
+          expiration_date   string      有效期至
+          wave_id           integer     拣货批次号
+          remark            string      备注
+          out_lwh_id        integer     收货运营云仓编号
+          in_lwh_id         integer     加工运营云仓编号
+      code              integer         错误码
+      issuccess         boolean         true代表成功
+      msg               string          错误信息
+
+## API: /open/jushuitan/manufacture/upload
+描述: 加工单上传
+入参:
+so_id:                string, 必填, 外部单号
+is_force_confirm:     boolean, 可选, 默认false, 强制审核
+po_date:              string, 必填, 加工单时间
+outer_po_id:          string, 可选, 线上单号
+seller_id:            integer, 必填, 加工工厂编号(供应商编号)
+send_address:         string, 可选, 送货地址
+term:                 string, 可选, 合同条款
+labels:               array, 可选, 标签
+  -                   string, 可选, 标签内容
+wms_co_id:            integer, 可选, 加工仓储方
+receipt_wms_co_id:    integer, 可选, 收货仓储方
+remark:               string, 可选, 备注
+items:                array, 必填, 加工后商品; 当选择加工类型=拆分加工, 加工后商品不传值, 在审核时会根据成品BOM自动生成
+  -                   object, 可选
+    sku_id:           string, 必填, 商品编码
+    qty:              number, 必填, 数量
+    plan_arrive_qty:  number, 可选, 预计完成加工数
+    delivery_date:    string, 可选, 预计完成加工时间
+    price:            string, 可选, 物料成本
+    processing_charges:string, 可选, 加工费
+    remark:           string, 可选, 备注
+raws:                 array, 可选, 加工前商品; 当选择加工类型=组装加工, 加工前商品不传值, 在审核时会根据成品BOM自动生成
+  -                   object, 可选
+    sku_id:           string, 必填, 商品编码
+    qty:              string, 必填, 数量
+    plan_arrive_qty:  string, 可选, 预计完成加工数
+    delivery_date:    string, 可选, 预计完成加工时间
+    price:            string, 可选, 物料成本
+    processing_charges:string, 可选, 加工费
+    remark:           string, 可选, 备注
+is_confirm:           boolean, 可选, 默认false待审核, 是否自动确认单据
+manufacture_type:     number, 可选, 1组装加工;2拆分加工(不传或其他值都认为是组装加工, 如果labels中已指定组装加工或拆分加工, 则优先以labels中的类型为准, 否则取manufacture_type)
+manufacture_mode:     number, 可选, 加工模式:1随机加工;2标准加工(BOM)(不传或传入其它值都认为是随机加工, 如果labels中已指定标准加工(BOM)或随机加工, 则取labels中的加工模式为准, 否则取manufacture_mode)
+more_rate:            number, 可选, 溢装比例, 范围0~1000, 精度两位小数
+wh_id:                number, 可选, 加工仓库: 默认为主仓(主仓=1, 销退仓=2, 进货仓=3, 次品仓=4, 自定义1仓=6, 自定义2仓=7, 自定义3仓=8, 自定义4仓=9, 自定义5仓=0, 自定义6仓=11, 自定义7仓=12, 自定义8仓=13, 自定义9仓=14, 自定义10仓=15(对应ERP仓库资料设定页面, 剩下的仓以此类推))
+receipt_wh_id:        number, 可选, 收货仓库, 默认为空(主仓=1, 销退仓=2, 进货仓=3, 次品仓=4, 自定义1仓=6, 自定义2仓=7, 自定义3仓=8, 自定义4仓=9, 自定义5仓=10, 自定义6仓=11, 自定义7仓=12, 自定义8仓=13, 自定义9仓=14, 自定义10仓=15(对应ERP仓库资料设定页面, 剩下的仓以此类推))
+out_lwh_id:           number, 可选, 加工虚拟仓
+receipt_lwh_id:       number, 可选, 收货虚拟仓
+出参:
+参数接口   类型       示例值   说明
+----
+code       integer    0       0代码成功
+issuccess  boolean    true    是否成功描述
+msg        string     执行成功 执行结果描述
+data       object
+  po_id    number             加工单号
+  so_id    string             线上单号
+
+## API: /open/jushuitan/purchaselabel/upload
+描述: 采购单加工单标签（新增/移除）
+入参:
+po_id:         integer, 可选, 采购单号/加工单号, 与线上单号不能同时为空, 二者都存在时以采购单号为准
+so_id:         string, 可选, 线上单号, 与采购单号不能同时为空, 二者都存在时以采购单号为准
+labels:        array, 必填, 标签列表, 数量大于0且小于20, 单个标签长度10, 不可重复
+  -            string, 可选, 标签内容
+action_type:   integer, 可选, 操作类型, 1=新增, 2=移除, 默认1
+出参:
+参数接口  类型       示例值   说明
+code      integer             状态码
+msg       string              执行结果描述
+data      object              业务返回结果
+
+## API: /open/jushuitan/appointmentin/upload
+描述: 预约入库上传
+入参:
+po_ids:               array, 可选, 采购单号列表, 最大10个, 无采购预约入库, 供应商内部id必填
+  -                   integer, 可选, 采购单号
+wms_co_id:            integer, 可选, 示例值:11111111, 分仓编号
+supplier_id:          integer, 可选, 示例值:1231231, 供应商内部编号
+external_id:          string, 必填, 示例值:202007201834, 外部预约单号
+plan_arrive_date:     string, 必填, 示例值:2025-04-18 16:37:16, 预约到货时间
+remark:               string, 可选, 备注
+send_address:         string, 可选, 送货地址
+item_type:            string, 必填, 示例值:正品, 商品类型;可选值:成品;半成品;原材料
+labels:               string, 可选, 标签, 多个逗号分隔
+items:                array, 必填, 商品列表
+  -                   object, 可选
+    sku_id:           string, 必填, 示例值:CB801, 商品编码
+    qty:              integer, 必填, 示例值:1, 预约到货数量, 审核前可更新
+is_confirm:           boolean, 必填, 示例值:true, 是否自动确认; 默认false
+出参:
+参数接口            类型       示例值   说明
+code            integer             错误码
+msg             string              错误描述
+data            object              返回内容
+  external_id   string              外部单号
+  po_id         integer             内部预约单号
+
+## API: /open/jushuitan/purchasebooking/query
+描述: 预约入库查询列表
+入参:
+start_time:     string, 可选, 修改起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天
+end_time:       string, 可选, 修改结束时间, 和起始时间必须同时存在, 时间间隔不能超过七天
+page_index:     integer, 必填, 第几页, 从1开始
+page_size:      integer, 必填, 每页多少条, 最大100条
+bio_ids:        array, 可选, 预约单号列表(最大20, 仅查询近一年内的单据, 与时间条件不能同时为空)
+  -             number, 可选, 预约单号
+po_ids:         array, 可选, 采购单号列表(最大20, 仅查询近一年内的单据, 与时间条件不能同时为空)
+  -             number, 可选, 采购单号
+external_ids:   array, 可选, 外部单号列表(最大20, 仅查询近一年内的单据, 与时间条件不能同时为空)
+  -             string, 可选, 外部单号
+出参:
+参数接口                类型      示例值   说明
+page_size           integer          每页多少条
+page_index          integer          第几页
+has_next            boolean          是否有下一页
+page_count          integer          总页数
+data_count          integer          总条数
+datas               array            数据集合
+  -                 object
+    po_id           integer         预约单号
+    merge_po_id     string          采购单号
+    seller_id       integer         供应商编号
+    seller          string          供应商名称
+    external_id     string          线上单号
+    created         string          创建时间
+    plan_arrive_date string         预计到货时间
+    modified        string          修改时间
+    status          string          状态: WaitConfirm=待审核; Confirmed=已确认; Finished=完成; Cancelled=作废; OuterConfirming=外部确认中
+    remark          string          备注
+    send_address    string          收货地址
+    creator_name    string          创建人
+    wms_co_id       integer         分仓编号
+    items           array           商品明细
+      -             object
+        poi_id          integer     入库子单号
+        sku_id          string      商品编码
+        i_id            string      商品款号
+        name            string      商品名称
+        properties_value string     颜色及规格
+        qty             integer     采购数量
+        plan_qty        integer     本次入库数量
+        plan_arrive_qty integer     预约到货数量
+        remark          string       备注
+        in_qty          integer     预约已入库数量(需要在ERP设置配置项)
+    code            integer         错误码
+    msg             string          错误信息
+
+## API: /open/jushuitan/purchase/change/status
+描述: 变更采购单状态
+入参:
+so_ids:     array, 可选, 外部采购单号, 与内部采购单号不能同时为空
+  -         string, 可选, 外部采购单号
+po_ids:     array, 可选, 内部采购单号, 与外部采购单号不能同时为空
+  -         string, 可选, 内部采购单号
+option:     number, 必填, 操作 1=审核生效 2=变更修改 3=作废 4=完成 5=取消已完成
+出参:
+参数接口  类型       示例值   说明
+code       string             0代表成功
+issuccess  string             是否成功
+msg        string             错误提示信息
+result     array              结果集合
+  -         object
+    code       string           0代表成功
+    issuccess  string           是否成功
+    msg        string           错误提示信息
+    po_id      string           ERP内部单号, 唯一
+    so_id      string           外部采购单单号
+    status     string           采购单状态
+
+## API: /open/webapi/wmsapi/purchase/cancel
+描述: 采购单/加工单/预约入库单作废
+
+入参:
+po_ids: 	array, 必填, 采购单/加工单/预约入库单内部号(与so_ids二选一必填一项, 都填写以po_ids为准)
+  - 		integer, 可选, 示例值:234422, 单据内部号
+type: 	    string, 必填, 示例值:po, 类型(po:采购单; mo:加工单; bio:预约入库单)
+so_ids: 	array, 必填, 采购单/加工单/预约入库单线上单号
+  - 		string, 可选, 单据线上单号
+出参:
+参数接口   		类型   		示例值   		说明
+code       		number          	状态码
+data       		null            	返回数据(无内容)
+msg        		string         	 执行结果描述
+request_		id null            	请求ID
+
+## API: /open/webapi/wmsapi/openpurchase/editpurchase
+描述: 修改采购单
+入参:
+external_id:     string, 可选, 示例值:wsy123456, 外部单号, 与内部采购单号必填一项
+po_id:           number, 可选, 内部采购单号, 与外部单号必填一项
+wms_co_id:       number, 可选, 分仓id
+supplier_id:     number, 可选, 供应商id
+item_type:       string, 可选, 商品类型:成品/半成品/原材料
+remark:          string, 可选, 备注
+term:            string, 可选, 合同条款
+send_address:    string, 可选, 送货详细地址
+purchaser_name:  string, 可选, 采购员
+tax_rate:        number, 可选, 税率
+more_rate:       number, 可选, 溢装比例
+po_date:         string, 可选, 采购日期
+logistics_company: string, 可选, 物流公司
+l_id:            string, 可选, 物流单号
+labels:          array, 可选, 多标签字段
+  -              string, 可选, 标签内容
+freight:         number, 可选, 运费
+receiver_name:   string, 可选, 收货人姓名
+receiver_phone:  string, 可选, 收货人电话
+lock_lwh_id:     number, 可选, 虚拟仓id
+items:           array, 可选, 采购明细
+  -              object, 可选
+    sku_id:           string, 必填, 商品编码
+    qty:              number, 可选, 数量
+    price:            number, 可选, 采购单价格
+    batch_id:         string, 可选, 生产批次号
+    produced_date:    string, 可选, 生产日期
+    expiration_date:  string, 可选, 有效期至
+    delivery_date:    string, 可选, 协议到货日期
+    plan_arrive_qty:  number, 可选, 协议到货数量
+    remark:           string, 可选, 备注
+    tax_rate:         number, 可选, 税率
+出参:
+参数接口   类型       示例值   说明
+code       number             执行码
+msg        string             返回信息
+request_id string             请求ID
+data       object
+  success   boolean            是否执行成功, true为成功
+  message   string             返回信息

@@ -1,0 +1,195 @@
+## API: /open/allocate/query
+描述: 调拨单查询
+入参:
+modified_begin:         string, 可选, 修改起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天
+modified_end:           string, 可选, 修改结束时间, 和起始时间必须同时存在, 时间间隔不能超过七天
+so_ids:                 array of string, 可选, 指定线上订单号, 和时间段不能同时为空
+page_index:             integer, 可选, 第几页, 从第一页开始, 默认1
+page_size:              integer, 可选, 每页多少条, 默认30, 最大50
+io_ids:                 array of string, 可选, 调拨单号
+type:                   string, 可选, 调拨类型: 调拨出, 调拨入
+date_type:              number, 可选, 日期类型, 0修改时间, modified; 2出入库时间 io_date, 未传入时默认为0
+owner_co_id:            integer, 可选, 货主编码(三方仓商家不传货主默认查自身数据, 若查所有货主需传: 2147483647)
+出参:
+参数接口                    类型       示例值              说明
+code                    integer   0                    错误码
+msg                     string    执行成功               错误描述
+data                    object
+  page_size             integer   30                    每页多少条
+  page_index            integer   1                     第几页
+  data_count            integer   2                     总条数
+  page_count            integer   1                     总页数
+  has_next              boolean   false                 是否有下一页
+  datas                 array                           数据集合
+    - 		            object
+      wms_co_id         integer   1                     分仓编号, 调拨出为发起方, 调拨入为接收方
+      co_id             integer                         公司编号
+      io_id             integer   3417323               调拨单号
+      io_date           string    2021-11-10 15:51:25   单据日期
+      modified          string    2021-11-18 15:53:03   修改时间
+      status            string    Cancelled             单据状态
+      warehouse         string    主仓血橙test2ly3aer     如果单据类型调拨出, 表示调出仓库名称; 如果单据调拨入, 表示调入仓库名称
+      link_warehouse    string    戴胜分仓主仓             如果单据类型调拨出, 表示调入仓库名称; 如果单据调拨入, 表示调出仓库名称
+      f_status          string                          财务状态
+      type              string    调拨出                  调拨类型
+      wh_id             integer   1                     调拨出仓库编号
+      link_wh_id        integer   1                     调拨入仓库编号
+      link_wms_co_id    integer   10048367              调拨入分仓编号, 调拨出为接收方, 调拨入为发起方
+      link_io_id        integer                         调拨入关联单号
+      so_id             string                          调拨建议号, 跨仓调拨入单据才有值, 数据来源是跨仓调拨上传的so_id
+      wave_id           number                          拣货批次号
+      remark            string                          备注
+      creator_name      string    juanbai               创建人
+      lock_wh_id        string                          调出虚拟仓编码
+      lock_link_wh_id   string                          调入虚拟仓编码
+      out_io_id         string                          外部单号
+      labels            array of string                 多标签
+      items             array                           商品集合
+        - 		        object
+          io_id         integer   3417323               调拨单号
+          ioi_id        integer   8514866               子单号
+          sku_id        string    #0000006-2            商品编码
+          i_id          string                          款式编码
+          qty           integer   0                     数量
+          cost_price    number                          单价
+          cost_amount   number                          金额
+          name          string    haha123               商品名称
+          properties_value string 我是单品颜色规格          颜色及规格
+          r_qty         integer   0                     点数
+          batch_id      string                          批次号, 需开启相关业务配置
+          product_date  string                          批次日期, 需开启相关业务配置
+          supplier_id   integer                         供应商编号, 需开启相关业务配置
+          expiration_date string                        有效期至, 需开启相关业务配置
+          unit          string                          单位
+        batchs          array                           批次集合
+          - 		    object
+            batch_no    string                          批次号
+            sku_id      string                          商品编码
+            qty         integer                         数量
+            product_date string                         批次日期
+            supplier_id string                          供应商编号
+            supplier_name string                        供应商名称
+            ioi_id      number                          子单号
+        sns             array                           唯一码集合
+          - 		    object
+            sku_id      string                          商品编码
+            sn          string                          唯一码
+      receiver_name_en  string                          收货人
+      receiver_mobile_en string                         移动电话
+      receiver_state    string                          省
+      receiver_city     string                          市
+      receiver_district string                          区
+      receiver_address  string                          详细地址
+      l_id              string                          物流单号
+      lc_id             string                          物流公司编码
+      logistics_company string                          物流公司名称
+
+
+## API: /open/allocate/kc/upload
+描述: 库存调拨上传（跨仓调拨）
+入参:
+data:                   array of object
+  so_id:                string, 必填, 外部订单号(单据上传成功之后对应页面线上订单号)
+  io_date:              string, 必填, 单据日期
+  price:                number, 可选, 金额
+  go_co_id:             integer, 必填, 调出仓公司id
+  warehouse:            integer, 可选, 调出仓公司内部仓id
+  link_co_id:           integer, 必填, 调入仓公司id
+  link_warehouse:       integer, 可选, 调入仓公司内部仓id
+  remark:               string, 可选, 备注
+  l_id:                 string, 可选, 物流单号
+  lc_id:                string, 可选, 物流公司编码
+  items:                array of object, 必填, 商品列表
+    sku_id:             string, 必填, 商品编码
+    qty:                integer, 必填, 商品数量
+    sku_sns:            array of string, 可选, 唯一码集合
+    batch_id:           string, 可选, 批次号
+    produced_date:      string, 可选, 生产日期
+    expiration_date:    string, 可选, 有效期
+    remark:             string, 可选, 备注
+    receiver_name:      string, 可选, 收货人
+    receiver_mobile:    string, 可选, 移动电话
+    receiver_state:     string, 可选, 省
+    receiver_city:      string, 可选, 市
+    receiver_district:  string, 可选, 区
+    receiver_address:   string, 可选, 详细地址
+  is_confirm:           boolean, 可选, 是否自动确认订单(调拨完成)
+  is_confirming:        boolean, 可选, 是否自动审核
+  labels:               array of string, 可选, 标记/多标签
+  lock_wh_id:           number, 可选, 调拨出运营云仓
+  link_lock_wh_id:      number, 可选, 调拨入运营云仓
+出参:
+参数接口                    类型       示例值                说明
+code                    integer       0                 错误码
+msg                     string                          执行成功  错误描述
+data                    object
+  datas                 array                           数据集合
+    - 		            object
+      so_id             string    A491201905230000351   线上订单号
+      io_id             string    11                    调拨出单号
+      allocate_io_id    string                          调拨入单号
+
+
+## API: /open/jushuitan/allocate/in/upload
+描述: 库存调拨上传（仓内调拨）
+入参:
+io_date:                string, 必填, 调拨时间
+link_warehouse:         integer, 必填, 调入仓编号
+remark:                 string, 必填, 备注
+so_id:                  string, 必填, 外部调拨单号, 最长不超过50位
+warehouse:              integer, 必填, 调出仓公司内部仓id
+wms_co_id:              integer, 可选, 分仓编号
+l_id:                   string, 可选, 物流单号
+lc_id:                  string, 可选, 物流公司编码
+items:                  array of object, 必填, 商品集合
+  qty:                  integer, 必填, 商品数量
+  sku_id:               string, 必填, 商品编码
+  batch_id:             string, 可选, 批次号
+  produced_date:        string, 可选, 生产日期
+  expiration_date:      string, 可选, 有效期
+  remark:               string, 可选, 备注
+  sku_sns:              array of string, 可选, 唯一码集合
+labels:                 array of string, 可选, 标记/多标签
+is_confirm:             boolean, 可选, 是否自动确认单据
+出参:
+参数接口                    类型          示例值                     说明
+code                    integer         0                       错误码
+msg                     string                                  执行成功  错误描述
+data                     object
+  data                   object
+    io_id               integer         1178744                   调拨单号
+    so_id               string          202107290011613455503695  外部调拨单号
+
+
+## API: /open/jushuitan/allocate/confirm
+描述: 调拨单确认
+入参:
+io_id:                  integer, 必填, 调拨单号
+wms_co_id:              integer, 可选, 分仓id(当单据为分仓调拨单时仓库编码必填)
+remark:                 string, 可选, 备注
+is_force:               boolean, 可选, 是否强制调拨
+items:                  array of object, 可选, 商品集合
+  sku_id:               string, 可选, 商品编码
+  qty:                  integer, 可选, 商品数量
+出参:
+参数接口                    类型       示例值        说明
+code                    integer         0        返回错误码; 0代表成功
+issuccess               boolean                     是否成功
+msg                     string                      提示信息
+
+
+## API: /open/jushuitan/diffallocate/create
+描述: 创建调拨差异单
+入参:
+io_id:                  string, 必填, 调拨入单号
+items:                  array of object, 必填, 商品集合
+  sku_id:               string, 必填, 商品编码(最多100个)
+  qty:                  string, 必填, 商品数量
+出参:
+参数接口                    类型       示例值   说明
+code                    number              状态码, 0代表成功
+issuccess               boolean             是否调用成功, true是; false否
+msg                     string              返回描述
+data                    array
+  - 		            object
+    io_id               number              创建的差异调拨单号

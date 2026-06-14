@@ -1,0 +1,553 @@
+[2026-06-11 10:47:55 +0800] [80564] [INFO] Running on http://0.0.0.0:5005 (CTRL + C to quit)
+ * Serving Quart app 'app'
+ * Debug mode: False
+ * Please use an ASGI server (e.g. Hypercorn) directly in production
+ * Running on http://0.0.0.0:5005 (CTRL + C to quit)
+[2026-06-11 10:47:59 +0800] [80564] [INFO] 127.0.0.1:51623 GET /admin/scheduler/status 1.1 200 9210 1041
+[2026-06-11 10:47:59 +0800] [80564] [INFO] 127.0.0.1:58696 GET /admin/sync/live 1.1 200 162 25026
+[2026-06-11 10:47:59 +0800] [80564] [INFO] 127.0.0.1:57221 GET /admin/sync/live 1.1 200 162 8341
+[2026-06-11 10:47:59 +0800] [80564] [INFO] 127.0.0.1:53264 GET /admin/sync/live 1.1 200 165 8480
+[2026-06-11 10:47:59 +0800] [80564] [INFO] 127.0.0.1:53962 GET /admin/sync/live 1.1 200 165 7978
+[2026-06-11 10:47:59 +0800] [80564] [INFO] 127.0.0.1:60341 GET /admin/sync/live 1.1 200 165 7590
+[2026-06-11 10:47:59 +0800] [80564] [INFO] 127.0.0.1:50460 GET /admin/sync/live 1.1 200 165 9927
+[2026-06-11 10:48:00 +0800] [80564] [INFO] 127.0.0.1:52266 GET /admin/sync/live 1.1 200 165 8301
+[2026-06-11 10:48:00 +0800] [80564] [INFO] 127.0.0.1:62605 GET /admin/sync/live 1.1 200 165 7874
+[2026-06-11 10:48:00 +0800] [80564] [INFO] 127.0.0.1:65405 GET /admin/sync/live 1.1 200 165 8374
+[2026-06-11 10:48:00 +0800] [80564] [INFO] 127.0.0.1:62522 GET /admin/scheduler/status 1.1 200 9228 890
+[2026-06-11 10:48:00 +0800] [80564] [INFO] 127.0.0.1:54708 GET /admin/sync/live 1.1 200 165 7980
+[2026-06-11 10:48:00 +0800] [80564] [INFO] 127.0.0.1:50460 GET /admin/sync/live 1.1 200 208 9944
+[2026-06-11 10:48:01 +0800] [80564] [INFO] 127.0.0.1:60947 GET /admin/sync/live 1.1 200 208 8018
+[2026-06-11 10:48:01 +0800] [80564] [INFO] 127.0.0.1:62110 GET /admin/sync/live 1.1 200 208 7944
+[2026-06-11 10:48:02 +0800] [80564] [INFO] 127.0.0.1:58125 GET /admin/scheduler/status 1.1 200 9246 934
+[2026-06-11 10:48:03 +0800] [80564] [INFO] 127.0.0.1:57290 GET /sessions 1.1 200 587 17032
+[2026-06-11 10:48:03 +0800] [80564] [INFO] 127.0.0.1:52937 GET /admin/sync/live 1.1 200 208 8076
+[2026-06-11 10:48:04 +0800] [80564] [INFO] 127.0.0.1:54130 GET /admin/scheduler/status 1.1 200 9246 1055
+[2026-06-11 10:48:04 +0800] [80564] [INFO] 127.0.0.1:54132 GET /admin/sync/live 1.1 200 208 11499
+[2026-06-11 10:48:05 +0800] [80564] [INFO] 127.0.0.1:60787 GET /admin/sync/stream 1.1 - - 6685345
+[2026-06-11 10:48:05 +0800] [80564] [INFO] 127.0.0.1:60787 GET /admin/sync/stream 1.1 200 - 6685786
+[2026-06-11 10:48:06 +0800] [80564] [INFO] 127.0.0.1:57429 GET /admin/scheduler/status 1.1 200 9246 1157
+[2026-06-11 10:48:06 +0800] [80564] [INFO] 127.0.0.1:57430 GET /admin/stats/reports 1.1 200 516 3232
+[2026-06-11 10:48:06 +0800] [80564] [INFO] 127.0.0.1:57431 GET /admin/scheduler/batch-running 1.1 200 25 2777
+[2026-06-11 10:48:08 +0800] [80564] [INFO] 127.0.0.1:49931 GET /admin/sync/live 1.1 200 185 9276
+[2026-06-11 10:48:08 +0800] [80564] [INFO] 127.0.0.1:49932 GET /admin/scheduler/status 1.1 200 9264 1037
+[2026-06-11 10:48:09 +0800] [80564] [INFO] 127.0.0.1:65474 GET /admin/sync/live 1.1 200 185 9180
+[2026-06-11 10:48:10 +0800] [80564] [INFO] 127.0.0.1:63151 GET /admin/scheduler/status 1.1 200 9264 904
+[2026-06-11 10:48:11 +0800] [80564] [INFO] 127.0.0.1:49368 GET /admin/sync/live 1.1 200 166 8641
+[2026-06-11 10:48:12 +0800] [80564] [INFO] 127.0.0.1:64549 GET /admin/scheduler/status 1.1 200 9444 1074
+[2026-06-11 10:48:12 +0800] [80564] [INFO] 127.0.0.1:64550 GET /admin/sync/live 1.1 200 245 11186
+[2026-06-11 10:48:14 +0800] [80564] [INFO] 127.0.0.1:61633 GET /admin/sync/live 1.1 200 185 10189
+[2026-06-11 10:48:14 +0800] [80564] [INFO] 127.0.0.1:52363 GET /admin/scheduler/status 1.1 200 9516 1024
+[2026-06-11 10:48:15 +0800] [80564] [INFO] 127.0.0.1:64999 GET /admin/sync/live 1.1 200 237 9735
+[2026-06-11 10:48:16 +0800] [80564] [INFO] 127.0.0.1:61752 GET /admin/scheduler/status 1.1 200 9516 1191
+[2026-06-11 10:48:16 +0800] [80564] [INFO] 127.0.0.1:57415 GET /admin/sync/stream 1.1 - - 10280119
+[2026-06-11 10:48:16 +0800] [80564] [INFO] 127.0.0.1:57415 GET /admin/sync/stream 1.1 200 - 10280476
+[2026-06-11 10:48:16 +0800] [80564] [INFO] 127.0.0.1:53991 GET /admin/scheduler/status 1.1 200 9516 955
+[2026-06-11 10:48:16 +0800] [80564] [INFO] 127.0.0.1:58390 GET /admin/stats/reports 1.1 200 516 1120
+[2026-06-11 10:48:16 +0800] [80564] [INFO] 127.0.0.1:58391 GET /admin/scheduler/batch-running 1.1 200 25 1637
+[2026-06-11 10:48:18 +0800] [80564] [INFO] 127.0.0.1:52912 GET /admin/sync/live 1.1 200 237 8731
+[2026-06-11 10:48:18 +0800] [80564] [INFO] 127.0.0.1:52913 GET /admin/scheduler/status 1.1 200 9516 1037
+[2026-06-11 10:48:20 +0800] [80564] [INFO] 127.0.0.1:58149 GET /admin/sync/live 1.1 200 237 9359
+[2026-06-11 10:48:20 +0800] [80564] [INFO] 127.0.0.1:65006 GET /admin/scheduler/status 1.1 200 9516 959
+[2026-06-11 10:48:21 +0800] [80564] [INFO] 127.0.0.1:50392 GET /admin/sync/live 1.1 200 232 8404
+[2026-06-11 10:48:23 +0800] [80564] [INFO] 127.0.0.1:62761 GET /admin/scheduler/status 1.1 200 9534 1016
+[2026-06-11 10:48:23 +0800] [80564] [INFO] 127.0.0.1:62762 GET /admin/sync/live 1.1 200 232 9649
+[2026-06-11 10:48:24 +0800] [80564] [INFO] 127.0.0.1:56420 GET /admin/sync/live 1.1 200 232 9341
+[2026-06-11 10:48:24 +0800] [80564] [INFO] 127.0.0.1:55285 GET /admin/scheduler/status 1.1 200 9552 1001
+[2026-06-11 10:48:26 +0800] [80564] [INFO] 127.0.0.1:54316 GET /admin/sync/live 1.1 200 233 9294
+[2026-06-11 10:48:27 +0800] [80564] [INFO] 127.0.0.1:54335 GET /admin/scheduler/status 1.1 200 9552 989
+[2026-06-11 10:48:27 +0800] [80564] [INFO] 127.0.0.1:54336 GET /admin/sync/live 1.1 200 233 9387
+[2026-06-11 10:48:29 +0800] [80564] [INFO] 127.0.0.1:61582 GET /admin/scheduler/status 1.1 200 9552 1004
+[2026-06-11 10:48:29 +0800] [80564] [INFO] 127.0.0.1:61583 GET /admin/sync/live 1.1 200 233 10933
+[2026-06-11 10:48:30 +0800] [80564] [INFO] 127.0.0.1:49615 GET /admin/sync/live 1.1 200 233 8809
+[2026-06-11 10:48:31 +0800] [80564] [INFO] 127.0.0.1:52492 GET /admin/scheduler/status 1.1 200 9552 1156
+[2026-06-11 10:48:32 +0800] [80564] [INFO] 127.0.0.1:53260 GET /admin/sync/live 1.1 200 233 8627
+[2026-06-11 10:48:33 +0800] [80564] [INFO] 127.0.0.1:50061 GET /admin/scheduler/status 1.1 200 9552 1029
+[2026-06-11 10:48:33 +0800] [80564] [INFO] 127.0.0.1:50062 GET /admin/sync/live 1.1 200 233 8911
+[2026-06-11 10:48:35 +0800] [80564] [INFO] 127.0.0.1:52103 GET /admin/sync/live 1.1 200 233 9464
+[2026-06-11 10:48:35 +0800] [80564] [INFO] 127.0.0.1:52104 GET /admin/scheduler/status 1.1 200 9552 10292
+[2026-06-11 10:48:36 +0800] [80564] [INFO] 127.0.0.1:60223 GET /admin/sync/live 1.1 200 233 9206
+[2026-06-11 10:48:37 +0800] [80564] [INFO] 127.0.0.1:59455 GET /admin/scheduler/status 1.1 200 9552 586
+[2026-06-11 10:48:38 +0800] [80564] [INFO] 127.0.0.1:62815 GET /admin/sync/live 1.1 200 233 5485
+[2026-06-11 10:48:39 +0800] [80564] [INFO] 127.0.0.1:63682 GET /admin/scheduler/status 1.1 200 9552 632
+[2026-06-11 10:48:39 +0800] [80564] [INFO] 127.0.0.1:63683 GET /admin/sync/live 1.1 200 233 6029
+[2026-06-11 10:48:41 +0800] [80564] [INFO] 127.0.0.1:53862 GET /admin/scheduler/status 1.1 200 9552 638
+[2026-06-11 10:48:41 +0800] [80564] [INFO] 127.0.0.1:53863 GET /admin/sync/live 1.1 200 233 5923
+[2026-06-11 10:48:42 +0800] [80564] [INFO] 127.0.0.1:59400 GET /admin/sync/live 1.1 200 233 5326
+[2026-06-11 10:48:43 +0800] [80564] [INFO] 127.0.0.1:52713 GET /sessions 1.1 200 587 4122
+[2026-06-11 10:48:43 +0800] [80564] [INFO] 127.0.0.1:52714 GET /sessions/req-1781146123210-a0849b843be83 1.1 404 30 2087
+[2026-06-11 10:48:43 +0800] [80564] [INFO] 127.0.0.1:64442 GET /admin/scheduler/status 1.1 200 9552 565
+[2026-06-11 10:48:44 +0800] [80564] [INFO] 127.0.0.1:53889 GET /admin/sync/live 1.1 200 233 6269
+[2026-06-11 10:48:45 +0800] [80564] [INFO] 127.0.0.1:57752 GET /admin/scheduler/status 1.1 200 9552 621
+[2026-06-11 10:48:45 +0800] [80564] [INFO] 127.0.0.1:57753 GET /admin/sync/live 1.1 200 233 6256
+[2026-06-11 10:48:47 +0800] [80564] [INFO] 127.0.0.1:49818 GET /admin/scheduler/status 1.1 200 9552 861
+[2026-06-11 10:48:47 +0800] [80564] [INFO] 127.0.0.1:49820 GET /admin/sync/live 1.1 200 233 6264
+[2026-06-11 10:48:48 +0800] [80564] [INFO] 127.0.0.1:50943 GET /admin/sync/live 1.1 200 233 6365
+[2026-06-11 10:48:49 +0800] [80564] [INFO] 127.0.0.1:64724 GET /admin/scheduler/status 1.1 200 9552 562
+[2026-06-11 10:48:50 +0800] [80564] [INFO] 127.0.0.1:56283 GET /admin/sync/live 1.1 200 233 5419
+[2026-06-11 10:48:51 +0800] [80564] [INFO] 127.0.0.1:60203 GET /admin/scheduler/status 1.1 200 9552 636
+[2026-06-11 10:48:51 +0800] [80564] [INFO] 127.0.0.1:60204 GET /admin/sync/live 1.1 200 233 6223
+[2026-06-11 10:48:53 +0800] [80564] [INFO] 127.0.0.1:54360 GET /admin/scheduler/status 1.1 200 9552 648
+[2026-06-11 10:48:53 +0800] [80564] [INFO] 127.0.0.1:54361 GET /admin/sync/live 1.1 200 233 6689
+[2026-06-11 10:48:54 +0800] [80564] [INFO] 127.0.0.1:56234 GET /admin/sync/live 1.1 200 233 6056
+[2026-06-11 10:48:55 +0800] [80564] [INFO] 127.0.0.1:51253 GET /admin/scheduler/status 1.1 200 9552 564
+[2026-06-11 10:48:56 +0800] [80564] [INFO] 127.0.0.1:50289 GET /admin/sync/live 1.1 200 233 5941
+[2026-06-11 10:48:57 +0800] [80564] [INFO] 127.0.0.1:64117 GET /admin/scheduler/status 1.1 200 9552 639
+[2026-06-11 10:48:57 +0800] [80564] [INFO] 127.0.0.1:64118 GET /admin/sync/live 1.1 200 233 6261
+[2026-06-11 10:48:59 +0800] [80564] [INFO] 127.0.0.1:60697 GET /admin/scheduler/status 1.1 200 9552 647
+[2026-06-11 10:48:59 +0800] [80564] [INFO] 127.0.0.1:60698 GET /admin/sync/live 1.1 200 233 6557
+[2026-06-11 10:48:59 +0800] [80564] [INFO] 127.0.0.1:61274 GET /admin/stats/reports 1.1 200 516 601
+[2026-06-11 10:48:59 +0800] [80564] [INFO] 127.0.0.1:61275 GET /admin/scheduler/status 1.1 200 9552 968
+[2026-06-11 10:48:59 +0800] [80564] [INFO] 127.0.0.1:61276 GET /admin/scheduler/batch-running 1.1 200 25 1480
+[2026-06-11 10:49:00 +0800] [80564] [INFO] 127.0.0.1:64428 GET /admin/sync/live 1.1 200 233 6316
+[2026-06-11 10:49:01 +0800] [80564] [INFO] 127.0.0.1:51520 GET /admin/sync/live 1.1 200 233 5867
+[2026-06-11 10:49:01 +0800] [80564] [INFO] 127.0.0.1:52869 GET /admin/scheduler/status 1.1 200 9552 562
+[2026-06-11 10:49:01 +0800] [80564] [INFO] 127.0.0.1:51311 GET /admin/scheduler/status 1.1 200 9552 572
+[2026-06-11 10:49:02 +0800] [80564] [INFO] 127.0.0.1:51682 GET /admin/sync/live 1.1 200 233 6612
+[2026-06-11 10:49:02 +0800] [80564] [INFO] 127.0.0.1:65322 GET /admin/sync/live 1.1 200 233 6119
+[2026-06-11 10:49:03 +0800] [80564] [INFO] 127.0.0.1:56162 GET /admin/scheduler/status 1.1 200 9552 636
+[2026-06-11 10:49:03 +0800] [80564] [INFO] 127.0.0.1:56163 GET /admin/sync/live 1.1 200 233 6919
+[2026-06-11 10:49:03 +0800] [80564] [INFO] 127.0.0.1:58665 GET /admin/scheduler/status 1.1 200 9552 602
+[2026-06-11 10:49:04 +0800] [80564] [INFO] 127.0.0.1:62606 GET /admin/sync/live 1.1 200 233 5454
+[2026-06-11 10:49:05 +0800] [80564] [INFO] 127.0.0.1:59779 GET /admin/scheduler/status 1.1 200 9552 652
+[2026-06-11 10:49:05 +0800] [80564] [INFO] 127.0.0.1:59780 GET /admin/sync/live 1.1 200 233 6364
+[2026-06-11 10:49:05 +0800] [80564] [INFO] 127.0.0.1:64807 GET /admin/sync/live 1.1 200 233 5176
+[2026-06-11 10:49:05 +0800] [80564] [INFO] 127.0.0.1:64808 GET /admin/scheduler/status 1.1 200 9552 5688
+[2026-06-11 10:49:06 +0800] [80564] [INFO] 127.0.0.1:57428 GET /admin/sync/live 1.1 200 233 6593
+[2026-06-11 10:49:07 +0800] [80564] [INFO] 127.0.0.1:53008 GET /admin/sync/live 1.1 200 233 6024
+[2026-06-11 10:49:07 +0800] [80564] [INFO] 127.0.0.1:54768 GET /admin/scheduler/status 1.1 200 9552 642
+[2026-06-11 10:49:07 +0800] [80564] [INFO] 127.0.0.1:65238 GET /admin/scheduler/status 1.1 200 9552 915
+[2026-06-11 10:49:08 +0800] [80564] [INFO] 127.0.0.1:49182 GET /admin/sync/live 1.1 200 233 5711
+[2026-06-11 10:49:08 +0800] [80564] [INFO] 127.0.0.1:59184 GET /admin/sync/live 1.1 200 233 5299
+[2026-06-11 10:49:09 +0800] [80564] [INFO] 127.0.0.1:55199 GET /admin/scheduler/status 1.1 200 9552 648
+[2026-06-11 10:49:09 +0800] [80564] [INFO] 127.0.0.1:55200 GET /admin/sync/live 1.1 200 233 6716
+[2026-06-11 10:49:09 +0800] [80564] [INFO] 127.0.0.1:57647 GET /admin/scheduler/status 1.1 200 9552 577
+[2026-06-11 10:49:10 +0800] [80564] [INFO] 127.0.0.1:56667 GET /admin/sync/live 1.1 200 233 5633
+[2026-06-11 10:49:11 +0800] [80564] [INFO] 127.0.0.1:65130 GET /admin/scheduler/status 1.1 200 9552 646
+[2026-06-11 10:49:11 +0800] [80564] [INFO] 127.0.0.1:65131 GET /admin/sync/live 1.1 200 233 6402
+[2026-06-11 10:49:11 +0800] [80564] [INFO] 127.0.0.1:57620 GET /admin/scheduler/status 1.1 200 9552 612
+[2026-06-11 10:49:11 +0800] [80564] [INFO] 127.0.0.1:57621 GET /admin/sync/live 1.1 200 233 6647
+[2026-06-11 10:49:12 +0800] [80564] [INFO] 127.0.0.1:58669 GET /admin/sync/live 1.1 200 233 6358
+[2026-06-11 10:49:13 +0800] [80564] [INFO] 127.0.0.1:63324 GET /admin/sync/live 1.1 200 233 5346
+[2026-06-11 10:49:13 +0800] [80564] [INFO] 127.0.0.1:59652 GET /admin/scheduler/status 1.1 200 9552 931
+[2026-06-11 10:49:13 +0800] [80564] [INFO] 127.0.0.1:53522 GET /admin/scheduler/status 1.1 200 9552 568
+[2026-06-11 10:49:14 +0800] [80564] [INFO] 127.0.0.1:60947 GET /admin/sync/live 1.1 200 233 7680
+[2026-06-11 10:49:14 +0800] [80564] [INFO] 127.0.0.1:56955 GET /admin/sync/live 1.1 200 233 6191
+[2026-06-11 10:49:15 +0800] [80564] [INFO] 127.0.0.1:64022 GET /admin/scheduler/status 1.1 200 9552 620
+[2026-06-11 10:49:15 +0800] [80564] [INFO] 127.0.0.1:64023 GET /admin/sync/live 1.1 200 233 6428
+[2026-06-11 10:49:15 +0800] [80564] [INFO] 127.0.0.1:50640 GET /admin/scheduler/status 1.1 200 9552 622
+[2026-06-11 10:49:16 +0800] [80564] [INFO] 127.0.0.1:50063 GET /admin/sync/live 1.1 200 233 5714
+[2026-06-11 10:49:16 +0800] [80564] [INFO] 127.0.0.1:57282 GET /admin/sync/stream 1.1 200 - 60015887
+[2026-06-11 10:49:17 +0800] [80564] [INFO] 127.0.0.1:49938 GET /admin/scheduler/status 1.1 200 9552 634
+[2026-06-11 10:49:17 +0800] [80564] [INFO] 127.0.0.1:49939 GET /admin/sync/live 1.1 200 233 6283
+[2026-06-11 10:49:17 +0800] [80564] [INFO] 127.0.0.1:57371 GET /admin/scheduler/status 1.1 200 9552 649
+[2026-06-11 10:49:17 +0800] [80564] [INFO] 127.0.0.1:57372 GET /admin/sync/live 1.1 200 233 6458
+[2026-06-11 10:49:18 +0800] [80564] [INFO] 127.0.0.1:57373 GET /admin/sync/live 1.1 200 233 5803
+[2026-06-11 10:49:19 +0800] [80564] [INFO] 127.0.0.1:61112 GET /admin/scheduler/status 1.1 200 9552 573
+[2026-06-11 10:49:19 +0800] [80564] [INFO] 127.0.0.1:59142 GET /admin/sync/live 1.1 200 233 5985
+[2026-06-11 10:49:19 +0800] [80564] [INFO] 127.0.0.1:63432 GET /admin/sync/live 1.1 200 233 6674
+[2026-06-11 10:49:19 +0800] [80564] [INFO] 127.0.0.1:61097 GET /admin/scheduler/status 1.1 200 9552 616
+[2026-06-11 10:49:20 +0800] [80564] [INFO] 127.0.0.1:56511 GET /admin/sync/live 1.1 200 233 7129
+[2026-06-11 10:49:21 +0800] [80564] [INFO] 127.0.0.1:59741 GET /admin/scheduler/status 1.1 200 9552 599
+[2026-06-11 10:49:21 +0800] [80564] [INFO] 127.0.0.1:54840 GET /admin/sync/live 1.1 200 233 6082
+[2026-06-11 10:49:21 +0800] [80564] [INFO] 127.0.0.1:56662 GET /admin/scheduler/status 1.1 200 9552 600
+[2026-06-11 10:49:22 +0800] [80564] [INFO] 127.0.0.1:52343 GET /admin/sync/live 1.1 200 233 5831
+[2026-06-11 10:49:23 +0800] [80564] [INFO] 127.0.0.1:63039 GET /admin/scheduler/status 1.1 200 9552 647
+[2026-06-11 10:49:23 +0800] [80564] [INFO] 127.0.0.1:63040 GET /admin/sync/live 1.1 200 233 6539
+[2026-06-11 10:49:23 +0800] [80564] [INFO] 127.0.0.1:59073 GET /admin/scheduler/status 1.1 200 9552 620
+[2026-06-11 10:49:23 +0800] [80564] [INFO] 127.0.0.1:59074 GET /admin/sync/live 1.1 200 233 5754
+[2026-06-11 10:49:24 +0800] [80564] [INFO] 127.0.0.1:53903 GET /admin/sync/stream 1.1 - - 24708995
+[2026-06-11 10:49:24 +0800] [80564] [INFO] 127.0.0.1:53903 GET /admin/sync/stream 1.1 200 - 24709465
+[2026-06-11 10:49:24 +0800] [80564] [INFO] 127.0.0.1:56585 GET /admin/sync/live 1.1 200 233 8348
+[2026-06-11 10:49:24 +0800] [80564] [INFO] 127.0.0.1:57081 GET /admin/sync/stream 1.1 - - 4637997
+[2026-06-11 10:49:24 +0800] [80564] [INFO] 127.0.0.1:57081 GET /admin/sync/stream 1.1 200 - 4638298
+[2026-06-11 10:49:59 +0800] [80564] [INFO] 127.0.0.1:62077 GET /sessions 1.1 200 587 4108
+[2026-06-11 10:49:59 +0800] [80564] [INFO] 127.0.0.1:55732 GET /sessions/61caa62b-70fc-4f5a-91c6-60395f722687 1.1 404 30 2031
+Daily aggregate failed for order: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_order_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_order_daily_stats
+                      (stat_date, shop_id, shop_name, order_status,
+                       order_count, total_amount, paid_amount, refund_count, refund_amount, cod_count, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(order_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(pay_amount), 0),
+                      COALESCE(SUM(paid), 0),
+                      COALESCE(SUM(CASE WHEN refund_status > 0 THEN 1 ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN refund_status > 0 THEN refund ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN is_cod IN ('true','1','yes') THEN 1 ELSE 0 END), 0),
+                      '{}'
+                    FROM t_jst_order
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, shop_status
+                    ON DUPLICATE KEY UPDATE
+                      order_count=VALUES(order_count), total_amount=VALUES(total_amount),
+                      paid_amount=VALUES(paid_amount), refund_count=VALUES(refund_count),
+                      refund_amount=VALUES(refund_amount), cod_count=VALUES(cod_count)
+                ]
+[parameters: {'d1': '2026-06-11', 'd2': '2026-06-12', 'd': '2026-06-11'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for aftersale: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_aftersale_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_aftersale_daily_stats
+                      (stat_date, shop_id, shop_name, refund_status, as_count, refund_amount, item_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(refund_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(amount), 0),
+                      COALESCE(SUM(qty), 0),
+                      '{}'
+                    FROM t_jst_aftersale
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, refund_status
+                    ON DUPLICATE KEY UPDATE
+                      as_count=VALUES(as_count), refund_amount=VALUES(refund_amount),
+                      item_quantity=VALUES(item_quantity)
+                ]
+[parameters: {'d1': '2026-06-11', 'd2': '2026-06-12', 'd': '2026-06-11'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for outbound: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_outbound_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_outbound_daily_stats
+                      (stat_date, shop_id, shop_name, outbound_status, outbound_count, total_amount, sku_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(outbound_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(paid), 0),
+                      COALESCE(SUM(items_qty), 0),
+                      '{}'
+                    FROM t_jst_outbound
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, outbound_status
+                    ON DUPLICATE KEY UPDATE
+                      outbound_count=VALUES(outbound_count), total_amount=VALUES(total_amount),
+                      sku_quantity=VALUES(sku_quantity)
+                ]
+[parameters: {'d1': '2026-06-11', 'd2': '2026-06-12', 'd': '2026-06-11'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for purchase: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_purchase_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_purchase_daily_stats
+                      (stat_date, supplier_id, supplier_name, purchase_status, purchase_count, total_amount, item_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(supplier_id, 0),
+                      COALESCE(supplier_name, ''),
+                      COALESCE(purchase_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(total), 0),
+                      COALESCE(SUM(qty), 0),
+                      '{}'
+                    FROM t_jst_purchase
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), supplier_id, purchase_status
+                    ON DUPLICATE KEY UPDATE
+                      purchase_count=VALUES(purchase_count), total_amount=VALUES(total_amount),
+                      item_quantity=VALUES(item_quantity)
+                ]
+[parameters: {'d1': '2026-06-11', 'd2': '2026-06-12', 'd': '2026-06-11'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for inventory: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_inventory_daily_snapshot' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_inventory_daily_snapshot
+                      (stat_date, wms_co_id, sku_count, total_qty, total_lock_qty, total_defective_qty, total_virtual_qty, source_json)
+                    SELECT
+                      %(d)s AS stat_date,
+                      COALESCE(wms_co_id, 0),
+                      COUNT(DISTINCT sku_id),
+                      COALESCE(SUM(qty), 0),
+                      COALESCE(SUM(lock_qty), 0),
+                      COALESCE(SUM(defective_qty), 0),
+                      COALESCE(SUM(virtual_qty), 0),
+                      '{}'
+                    FROM t_jst_inventory
+                    GROUP BY wms_co_id
+                    ON DUPLICATE KEY UPDATE
+                      sku_count=VALUES(sku_count), total_qty=VALUES(total_qty),
+                      total_lock_qty=VALUES(total_lock_qty), total_defective_qty=VALUES(total_defective_qty),
+                      total_virtual_qty=VALUES(total_virtual_qty)
+                ]
+[parameters: {'d': '2026-06-11'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for order: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_order_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_order_daily_stats
+                      (stat_date, shop_id, shop_name, order_status,
+                       order_count, total_amount, paid_amount, refund_count, refund_amount, cod_count, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(order_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(pay_amount), 0),
+                      COALESCE(SUM(paid), 0),
+                      COALESCE(SUM(CASE WHEN refund_status > 0 THEN 1 ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN refund_status > 0 THEN refund ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN is_cod IN ('true','1','yes') THEN 1 ELSE 0 END), 0),
+                      '{}'
+                    FROM t_jst_order
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, shop_status
+                    ON DUPLICATE KEY UPDATE
+                      order_count=VALUES(order_count), total_amount=VALUES(total_amount),
+                      paid_amount=VALUES(paid_amount), refund_count=VALUES(refund_count),
+                      refund_amount=VALUES(refund_amount), cod_count=VALUES(cod_count)
+                ]
+[parameters: {'d1': '2026-06-12', 'd2': '2026-06-13', 'd': '2026-06-12'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for aftersale: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_aftersale_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_aftersale_daily_stats
+                      (stat_date, shop_id, shop_name, refund_status, as_count, refund_amount, item_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(refund_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(amount), 0),
+                      COALESCE(SUM(qty), 0),
+                      '{}'
+                    FROM t_jst_aftersale
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, refund_status
+                    ON DUPLICATE KEY UPDATE
+                      as_count=VALUES(as_count), refund_amount=VALUES(refund_amount),
+                      item_quantity=VALUES(item_quantity)
+                ]
+[parameters: {'d1': '2026-06-12', 'd2': '2026-06-13', 'd': '2026-06-12'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for outbound: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_outbound_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_outbound_daily_stats
+                      (stat_date, shop_id, shop_name, outbound_status, outbound_count, total_amount, sku_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(outbound_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(paid), 0),
+                      COALESCE(SUM(items_qty), 0),
+                      '{}'
+                    FROM t_jst_outbound
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, outbound_status
+                    ON DUPLICATE KEY UPDATE
+                      outbound_count=VALUES(outbound_count), total_amount=VALUES(total_amount),
+                      sku_quantity=VALUES(sku_quantity)
+                ]
+[parameters: {'d1': '2026-06-12', 'd2': '2026-06-13', 'd': '2026-06-12'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for purchase: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_purchase_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_purchase_daily_stats
+                      (stat_date, supplier_id, supplier_name, purchase_status, purchase_count, total_amount, item_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(supplier_id, 0),
+                      COALESCE(supplier_name, ''),
+                      COALESCE(purchase_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(total), 0),
+                      COALESCE(SUM(qty), 0),
+                      '{}'
+                    FROM t_jst_purchase
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), supplier_id, purchase_status
+                    ON DUPLICATE KEY UPDATE
+                      purchase_count=VALUES(purchase_count), total_amount=VALUES(total_amount),
+                      item_quantity=VALUES(item_quantity)
+                ]
+[parameters: {'d1': '2026-06-12', 'd2': '2026-06-13', 'd': '2026-06-12'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for inventory: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_inventory_daily_snapshot' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_inventory_daily_snapshot
+                      (stat_date, wms_co_id, sku_count, total_qty, total_lock_qty, total_defective_qty, total_virtual_qty, source_json)
+                    SELECT
+                      %(d)s AS stat_date,
+                      COALESCE(wms_co_id, 0),
+                      COUNT(DISTINCT sku_id),
+                      COALESCE(SUM(qty), 0),
+                      COALESCE(SUM(lock_qty), 0),
+                      COALESCE(SUM(defective_qty), 0),
+                      COALESCE(SUM(virtual_qty), 0),
+                      '{}'
+                    FROM t_jst_inventory
+                    GROUP BY wms_co_id
+                    ON DUPLICATE KEY UPDATE
+                      sku_count=VALUES(sku_count), total_qty=VALUES(total_qty),
+                      total_lock_qty=VALUES(total_lock_qty), total_defective_qty=VALUES(total_defective_qty),
+                      total_virtual_qty=VALUES(total_virtual_qty)
+                ]
+[parameters: {'d': '2026-06-12'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for order: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_order_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_order_daily_stats
+                      (stat_date, shop_id, shop_name, order_status,
+                       order_count, total_amount, paid_amount, refund_count, refund_amount, cod_count, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(order_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(pay_amount), 0),
+                      COALESCE(SUM(paid), 0),
+                      COALESCE(SUM(CASE WHEN refund_status > 0 THEN 1 ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN refund_status > 0 THEN refund ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN is_cod IN ('true','1','yes') THEN 1 ELSE 0 END), 0),
+                      '{}'
+                    FROM t_jst_order
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, shop_status
+                    ON DUPLICATE KEY UPDATE
+                      order_count=VALUES(order_count), total_amount=VALUES(total_amount),
+                      paid_amount=VALUES(paid_amount), refund_count=VALUES(refund_count),
+                      refund_amount=VALUES(refund_amount), cod_count=VALUES(cod_count)
+                ]
+[parameters: {'d1': '2026-06-13', 'd2': '2026-06-14', 'd': '2026-06-13'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for aftersale: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_aftersale_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_aftersale_daily_stats
+                      (stat_date, shop_id, shop_name, refund_status, as_count, refund_amount, item_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(refund_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(amount), 0),
+                      COALESCE(SUM(qty), 0),
+                      '{}'
+                    FROM t_jst_aftersale
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, refund_status
+                    ON DUPLICATE KEY UPDATE
+                      as_count=VALUES(as_count), refund_amount=VALUES(refund_amount),
+                      item_quantity=VALUES(item_quantity)
+                ]
+[parameters: {'d1': '2026-06-13', 'd2': '2026-06-14', 'd': '2026-06-13'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for outbound: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_outbound_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_outbound_daily_stats
+                      (stat_date, shop_id, shop_name, outbound_status, outbound_count, total_amount, sku_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(shop_id, 0),
+                      COALESCE(shop_name, ''),
+                      COALESCE(outbound_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(paid), 0),
+                      COALESCE(SUM(items_qty), 0),
+                      '{}'
+                    FROM t_jst_outbound
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), shop_id, outbound_status
+                    ON DUPLICATE KEY UPDATE
+                      outbound_count=VALUES(outbound_count), total_amount=VALUES(total_amount),
+                      sku_quantity=VALUES(sku_quantity)
+                ]
+[parameters: {'d1': '2026-06-13', 'd2': '2026-06-14', 'd': '2026-06-13'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for purchase: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_purchase_daily_stats' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_purchase_daily_stats
+                      (stat_date, supplier_id, supplier_name, purchase_status, purchase_count, total_amount, item_quantity, source_json)
+                    SELECT
+                      DATE(modified) AS stat_date,
+                      COALESCE(supplier_id, 0),
+                      COALESCE(supplier_name, ''),
+                      COALESCE(purchase_status, ''),
+                      COUNT(*),
+                      COALESCE(SUM(total), 0),
+                      COALESCE(SUM(qty), 0),
+                      '{}'
+                    FROM t_jst_purchase
+                    WHERE modified >= %(d1)s AND modified < %(d2)s
+                      AND DATE(modified) = %(d)s
+                    GROUP BY DATE(modified), supplier_id, purchase_status
+                    ON DUPLICATE KEY UPDATE
+                      purchase_count=VALUES(purchase_count), total_amount=VALUES(total_amount),
+                      item_quantity=VALUES(item_quantity)
+                ]
+[parameters: {'d1': '2026-06-13', 'd2': '2026-06-14', 'd': '2026-06-13'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Daily aggregate failed for inventory: (pymysql.err.ProgrammingError) (1146, "Table 'db_jushuitan.t_jst_inventory_daily_snapshot' doesn't exist")
+[SQL: 
+                    INSERT INTO t_jst_inventory_daily_snapshot
+                      (stat_date, wms_co_id, sku_count, total_qty, total_lock_qty, total_defective_qty, total_virtual_qty, source_json)
+                    SELECT
+                      %(d)s AS stat_date,
+                      COALESCE(wms_co_id, 0),
+                      COUNT(DISTINCT sku_id),
+                      COALESCE(SUM(qty), 0),
+                      COALESCE(SUM(lock_qty), 0),
+                      COALESCE(SUM(defective_qty), 0),
+                      COALESCE(SUM(virtual_qty), 0),
+                      '{}'
+                    FROM t_jst_inventory
+                    GROUP BY wms_co_id
+                    ON DUPLICATE KEY UPDATE
+                      sku_count=VALUES(sku_count), total_qty=VALUES(total_qty),
+                      total_lock_qty=VALUES(total_lock_qty), total_defective_qty=VALUES(total_defective_qty),
+                      total_virtual_qty=VALUES(total_virtual_qty)
+                ]
+[parameters: {'d': '2026-06-13'}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+[2026-06-14 11:26:13 +0800] [80564] [INFO] 127.0.0.1:52642 GET /sessions 1.1 200 587 6042
+[2026-06-14 11:26:13 +0800] [80564] [INFO] 127.0.0.1:52644 GET /sessions/875849f5-e158-402e-836f-b8f2da38b0cc 1.1 404 30 2948
+[2026-06-14 11:26:14 +0800] [80564] [INFO] 127.0.0.1:54282 GET /admin/scheduler/status 1.1 200 9797 1181
+[2026-06-14 11:26:14 +0800] [80564] [INFO] 127.0.0.1:54283 GET /admin/stats/reports 1.1 200 516 1610
+[2026-06-14 11:26:14 +0800] [80564] [INFO] 127.0.0.1:54284 GET /admin/scheduler/batch-running 1.1 200 25 1972
+[2026-06-14 11:26:16 +0800] [80564] [INFO] 127.0.0.1:63267 GET /admin/sync/live 1.1 200 161 10234
+[2026-06-14 11:26:16 +0800] [80564] [INFO] 127.0.0.1:49604 GET /admin/scheduler/status 1.1 200 9797 598
+[2026-06-14 11:26:17 +0800] [80564] [INFO] 127.0.0.1:51846 GET /admin/sync/live 1.1 200 161 9715
+[2026-06-14 11:26:18 +0800] [80564] [INFO] 127.0.0.1:62984 GET /admin/scheduler/status 1.1 200 9797 951
+[2026-06-14 11:26:19 +0800] [80564] [INFO] 127.0.0.1:59807 GET /admin/sync/live 1.1 200 161 8429
+[2026-06-14 11:26:20 +0800] [80564] [INFO] 127.0.0.1:49501 GET /admin/scheduler/status 1.1 200 9797 683
+[2026-06-14 11:26:20 +0800] [80564] [INFO] 127.0.0.1:49502 GET /admin/sync/live 1.1 200 161 6412
+[2026-06-14 11:26:22 +0800] [80564] [INFO] 127.0.0.1:62878 GET /admin/sync/live 1.1 200 161 8057
+[2026-06-14 11:26:22 +0800] [80564] [INFO] 127.0.0.1:52593 GET /admin/scheduler/status 1.1 200 9797 1179
+[2026-06-14 11:26:23 +0800] [80564] [INFO] 127.0.0.1:49238 GET /admin/sync/live 1.1 200 161 7995
+[2026-06-14 11:26:24 +0800] [80564] [INFO] 127.0.0.1:61828 GET /admin/scheduler/status 1.1 200 9797 1251
+[2026-06-14 11:26:25 +0800] [80564] [INFO] 127.0.0.1:53943 GET /admin/sync/live 1.1 200 161 8340
+[2026-06-14 11:26:26 +0800] [80564] [INFO] 127.0.0.1:64771 GET /admin/scheduler/status 1.1 200 9797 1062
+[2026-06-14 11:26:26 +0800] [80564] [INFO] 127.0.0.1:64772 GET /admin/sync/live 1.1 200 161 10285
+[2026-06-14 11:26:28 +0800] [80564] [INFO] 127.0.0.1:55580 GET /admin/sync/live 1.1 200 161 9548
+[2026-06-14 11:26:28 +0800] [80564] [INFO] 127.0.0.1:58552 GET /admin/scheduler/status 1.1 200 9797 937
+[2026-06-14 11:26:29 +0800] [80564] [INFO] 127.0.0.1:53543 GET /admin/sync/live 1.1 200 161 7697
+[2026-06-14 11:26:30 +0800] [80564] [INFO] 127.0.0.1:61149 GET /admin/scheduler/status 1.1 200 9797 953
+[2026-06-14 11:26:31 +0800] [80564] [INFO] 127.0.0.1:61694 GET /admin/sync/live 1.1 200 161 9615
+[2026-06-14 11:26:32 +0800] [80564] [INFO] 127.0.0.1:54155 GET /admin/scheduler/status 1.1 200 9797 1042
+[2026-06-14 11:26:32 +0800] [80564] [INFO] 127.0.0.1:54156 GET /admin/sync/live 1.1 200 161 8386
+[2026-06-14 11:26:34 +0800] [80564] [INFO] 127.0.0.1:65208 GET /admin/sync/live 1.1 200 161 8044
+[2026-06-14 11:26:34 +0800] [80564] [INFO] 127.0.0.1:64697 GET /admin/scheduler/status 1.1 200 9797 621
+[2026-06-14 11:26:35 +0800] [80564] [INFO] 127.0.0.1:54914 GET /admin/sync/live 1.1 200 161 6305
+[2026-06-14 11:26:36 +0800] [80564] [INFO] 127.0.0.1:55484 GET /admin/scheduler/status 1.1 200 9797 960
+[2026-06-14 11:26:37 +0800] [80564] [INFO] 127.0.0.1:54285 GET /admin/sync/stream 1.1 - - 23005167
+[2026-06-14 11:26:37 +0800] [80564] [INFO] 127.0.0.1:54285 GET /admin/sync/stream 1.1 200 - 23005548

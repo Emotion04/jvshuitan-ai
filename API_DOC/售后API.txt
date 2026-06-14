@@ -1,0 +1,500 @@
+## API: /open/webapi/aftersaleapi/setaslabels
+描述: 设置售后标签
+入参:
+as_ids:             array, 必填, 售后单号集合
+  - 	            number, 可选, 示例值:899777, 售后单号
+labels:             array, 必填, 标签集合
+  - 	            string, 可选, 示例值:"工单", 标签
+remove:             boolean, 必填, 示例值:false, 是否移除
+出参:
+参数接口               类型       示例值   说明
+code                number             错误码
+data                object
+  success           array              成功集合
+    - 		        object
+      as_id         number           内部单号
+      outer_as_id   string          外部售后单号
+      code          number
+      message       null
+      details       null
+      is_success    boolean          是否成功
+  fail              array              失败集合
+    - 	            object
+      as_id             number           内部单号
+      outer_as_id       null           外部售后单号
+      code              number
+      message           string           失败的原因
+      details           null
+      is_success        boolean          是否成功
+  success_count     number           成功的总条数
+  fail_count        number           失败的总条数
+msg                 null
+
+
+## API: /open/webapi/aftersaleapi/confirmgoodsby skusn
+描述: 唯一码批量确认收货
+入参:
+items:              array
+  - 		        object
+    sku_sn:         string, 必填, 唯一码
+    remark:         string, 可选, 追加备注
+wms_co_id:          number, 可选, 分仓编码
+出参:
+参数接口               类型       示例值   说明
+code                number             0表示成功
+msg                 null               执行返回信息
+data                object
+  success           array              成功详情
+    - 		        object
+      as_id         string           内部售后单号
+      outer_as_id   string           外部售后单号
+      sku_sns       string           唯一码
+      code          string           返回码
+      message       string           返回信息
+      details       string           详细信息
+      is_success    string           是否成功
+  fail              array              失败详情
+    - 	            object
+      as_id         string           内部售后单号
+      outer_as_id   string           外部售后单号
+      sku_sns       string           唯一码
+      code          string           返回码
+      message       string           返回信息
+      details       string           详细信息
+      is_success    string           是否成功
+success_count       number           成功数量
+fail_count          number           失败数量
+
+## API: /open/webapi/aftersaleapi/open/cancel
+描述: 售后单作废
+入参:
+as_ids:             array, 必填, 售后单id数组
+  -  	            number, 可选, 售后单id
+出参:
+参数接口                类型       示例值   说明
+code                number             错误码
+data                object
+  success           array              成功集合
+    - 		        object
+      as_id         number           售后单号
+      outer_as_id   string           外部售后单号
+      message       string           成功消息
+      details       string           成功详细消息
+      is_success    boolean          是否成功
+  fail              array              失败集合
+    - 		        object
+      as_id         number           售后单号
+      outer_as_id   string           外部售后单号
+      message       string           错误消息
+      details       string           错误详细消息
+      is_success    boolean          是否成功
+success_count       number           成功数量
+fail_count          number           失败数量
+msg                 string
+
+
+## API: /open/webapi/aftersaleapi/open/confirm
+描述: 售后单确认
+入参:
+as_ids:             array, 必填, 售后单id数组
+  - 	            number, 可选, 售后单id
+exchange_force:     boolean, 必填, 换货售后单是否强制确认
+confirm_refund:     boolean, 必填, 是否同步确认退款单
+出参:
+参数接口                类型       示例值   说明
+code                 number             错误码
+data                 object
+  success            array              成功集合
+    - 	             object
+      as_id             number           售后单号
+      outer_as_id       string           外部售后单号
+      message           string           成功消息
+      details           string           成功详细消息
+      is_success        boolean          是否成功
+      new_o_id          string           新生成的补发的内部订单号
+  fail              array              失败集合
+    - 		        object
+      as_id         number           售后单号
+      outer_as_id   string           外部售后单号
+      message       string           错误消息
+      details       string           错误详细消息
+      is_success    boolean          是否成功
+      new_o_id      string           新生成的补发的内部订单号
+success_count       number           成功数量
+fail_count          number           失败数量
+msg                 string
+
+## API: /open/refund/single/query
+描述: 售后(退货退款)查询
+入参:
+shop_id:            integer, 可选, 店铺编号
+is_offline_shop:    boolean, 可选, false, shop_id为0且is_offline_shop为true查询线下店铺单据
+date_type:          number, 可选, 售后日期类型 (0: 修改时间; 1: 创建时间; 2: 确认时间; 默认修改时间)
+modified_begin:     string, 可选, 示例值:2021-12-03 12:00:00, 修改起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天, 与线上单号不能同时为空; tips: 用时间条件查询由于查询中数据存在变动可能会由于时间条件引发分页查询漏单的问题, 建议使用由s时间戳查询的分页方式
+modified_end:       string, 可选, 示例值:2021-12-10 12:00:00, 修改结束时间, 和起始时间必须同时存在, 时间间隔不能超过七天, 与线上单号不能同时为空
+so_ids:             array, 可选, 指定线上订单号, 和时间段不能同时为空
+  - 	            string, 可选, 线上订单号
+shop_buyer_ids:     array, 可选, 指定买家账号, 最多50个
+  - 	            string, 可选, 买家账号
+page_index:         integer, 可选, 示例值:1, 第几页, 从第一页开始, 默认1
+page_size:          integer, 可选, 示例值:30, 每页多少条, 默认30, 最大50
+o_ids:              array, 可选, 指定内部单号, 和时间段不能同时为空
+  - 	            integer, 可选, 内部订单号
+as_ids:             array, 可选, 售后单号(商家维度下售后唯一值), 和时间段不能同时为空
+  - 	            integer, 可选, 售后单号
+status:             string, 可选, 售后单状态 (WaitConfirm待确认,Confirmed已确认,Cancelled作废,Merged被拆分)
+start_ts:           integer, 可选, 时间戳, sql server中的行版本号, 该字段查询防止分页过程中漏单
+is_get_total:       string, 可选, 是否查询总条数默认true, 如果使用start_ts查询, 该值传false否则影响查询效率
+good_status:        string, 可选, 货物状态 (BUYER_NOT_RECEIVED:买家未收到货, BUYER_RECEIVED:买家已收到货, BUYER_RETURNED:买家已退货, SELLER_RECEIVED:卖家已收到退货; 拆分: OuterConfirming: 寄回中; OuterCanceled: 奇门拉回中)
+type:               string, 可选, 售后类型, 普通退货, 其它, 拒收退货, 仅退款, 投诉, 补发, 换货, 维修
+owner_co_id:        string, 可选, 货主编码
+archive:            boolean, 可选, 是否查询归档数据, true查询归档; false或不传默认查询未归档
+l_id:               string, 可选, 物流单号, 多个用逗号分隔, 最多不超过100个
+is_get_promotion:   boolean, 可选, 是否查询售后营收小计金额, 默认false
+出参:
+参数接口               类型       示例值   说明
+code                integer   0        错误码
+msg                 string    执行成功  错误描述
+data                object
+  page_size         integer   30       每页多少条
+  page_index        integer   1        第几页
+  data_count        integer   2        总条数
+  page_count        integer   1        总页数
+  has_next          boolean   false    是否有下一页
+  datas             array              数据集合
+    - 		        object
+      as_id          integer   19371    聚水潭售后单号
+      as_date        string    2021-08-17 15:11:50 申请时间
+      outer_as_id    string    20210817000004 平台退货退款单号
+      o_id           integer   3772720  订单内部单号
+      so_id          string    747727584476 订单线上单号
+      type           string    普通退货  售后类型
+      created        string    2021-08-17 15:11:50 登记时间
+      modified       string    2021-08-17 15:17:39 修改时间
+      status         string    WaitConfirm 状态
+      shop_status    string    WAIT_SELLER_CONFIRM_GOODS 状态
+      remark         string              备注
+      question_type  string    卖家已收到退货  问题类型
+      warehouse      string    wowcolour退货仓  仓库
+      refund         number    20.0     退款金额(商品应退金额+卖家应补)
+      payment        number    0.0      补偿金额(换货金额+买家应补)
+      free_amount    number              优惠/差额
+      good_status    string    SELLER_RECEIVED 货物状态
+      node           string              售后线下备注
+      order_status   string    WaitConfirm 原订单状态
+      shop_type      string              线上类型
+      shop_id        integer   10192709 店铺编号
+      logistics_company string    顺丰  退回物流公司
+      l_id           string    770989881482 退回快递单号(运单)
+      wh_id          integer   2        仓库编号
+      wms_co_id      string    12252    收货仓编码
+      confirm_date   string              最后确认日期
+      freight        number    0.0      卖家应退运费
+      drp_co_id_from integer              分销编号
+      receiver_mobile string    15260169283 原订单收件人电话
+      receiver_name  string    黄        原订单收件人名称
+      shop_buyer_id  string    hhtt     买家账号
+      buyer_apply_refund number           线上申请金额
+      receive_refund number              实际退给买家的金额(平台下载的不是全部平台都有的。ERP界面不体现该金额)
+      result         string              处理结果
+      items          array              商品集合
+        - 		     object
+          asi_id       integer   23740    售后子单号
+          as_id        integer   19371    ERP售后单号
+          shop_amount  number              线上明细金额
+          sku_id       string    hhtzgsu53 商品编码
+          qty          integer   1        申请数量
+          is_gift      boolean            是否赠品
+          price        number    10.0     单价
+          amount       number    10.0     申请金额
+          name         string    hht测试商品S3 商品名称
+          pic          string              图片地址
+          type         string    退货    类型(退货, 换货补发, 其它)
+          properties_value string    26       颜色规格
+          outer_oi_id  string              子订单号: 取值订单outer_oi_id
+          sku_type     string    normal   商品类型
+          r_qty        string    1        实收退货数量
+          recieve_date string    2021-08-17 15:17:40 入仓时间
+          combine_sku_id string              组合商品编码
+          shop_sku_id  string              店铺商品编码
+          i_id         string              款式编码
+          defective_qty integer              次品数量
+          remark       string              明细备注
+          raw_so_id    string              原始线上订单号
+          seller_income_amount number              营收小计-商家实付(入参is_get_promotion=true并且ERP售后开启营收小计才会返回)
+          buyer_paid_amount string              营收小计-买家实付(入参is_get_promotion=true并且ERP售后开启营收小计才会返回)
+          batchs       array              生产批次集合
+            - 		    object
+              batch_no    string              批次号
+              sku_id      string              商品编码
+              qty         integer              商品数量
+              product_date string              批次日期
+              supplier_id integer              供应商编号
+              supplier_name string              供应商名称
+              expiration_date string              有效期至
+          sns          array              唯一码集合
+            - 		      object
+              sku_id      string              商品编码
+              sn          string              SN号码
+      labels         string              多标签
+      refund_version integer              平台运费险/平台退款极速退款/极速退款成功/极速退款成功(失败)
+      ts             string              时间戳
+      shop_name      string              店铺名称
+      currency       string              币种
+      order_labels   array              原订单标签
+      refund_phase   string              退款阶段
+      creator_name   string              创建人
+      drp_refund_status number              供应商退款状态
+      shop_freight   number              线上运费
+      order_type     string              订单类型
+      images         array              附件图片
+
+
+## API: /open/webapi/aftersaleapi/open/unconfirm
+描述: 售后单反确认
+入参:
+as_ids:         array, 必填, 售后单id数组
+  - 	        number, 可选, 售后单id
+出参:
+参数接口        类型            示例值      说明
+code                number             错误码
+data                object
+  success           array              成功集合
+    - 		        object
+      as_id         number           售后单号
+      outer_as_id   string           外部售后单号
+      message       string           成功消息
+      details       string           成功详细消息
+      is_success    boolean          是否成功
+  fail              array              失败集合
+    - 		        object
+      as_id         number           售后单号
+      outer_as_id   string           外部售后单号
+      message       string           错误消息
+      details       string           错误详细消息
+      is_success    boolean          是否成功
+success_count       number           成功数量
+fail_count          number           失败数量
+msg                 string
+
+
+## API: /open/webapi/aftersaleapi/confirmgoods
+描述: 售后-确认收到货物（可分批确认）
+入参:
+items:              array
+  - 		        object
+    as_id:          number, 必填, 售后单号
+    logistics_company: string, 必填, 快递公司
+    l_id:           string, 必填, 快递单号
+    remark:         string, 可选, 备注
+    items:          array, 必填, 收货明细
+      - 	        object
+        sku_id:     string, 必填, 商品编码
+        qty_type:    number, 可选, 数量类型(0正品, 4次品, 6自定义1仓, 7自定义2仓, 8自定义3仓)不传默认是普通仓
+        qty:           number, 必填, 数量
+        batch_id:       string, 可选, 批次号
+        produced_date:     string, 可选, 生产日期, 格式'2022-01-01'
+        expiration_date: string, 可选, 到期日, 格式'2022-06-01'
+        wms_co_id:      number, 可选, 收货仓编码
+        wh_id:          number, 可选, 收货仓位; 主仓=1, 销退仓=2
+        return_id:      string, 必填, 唯一单号(防止重复调用而误增加库存)
+出参:
+参数接口   类型       示例值   说明
+code       string             返回代码
+msg        string             失败消息
+data       object
+  success  array              成功明细
+    - 		object
+      as_id       number           售后单号
+      outer_as_id string           平台退货退款单号
+      message    string           消息
+      details    string           消息明细
+      is_success boolean          是否成功
+  fail     array              失败明细
+    - 		object
+      as_id       string           售后单号
+      outer_as_id string           平台退货退款单号
+      message    string           消息
+      details    string           消息明细
+      is_success string           是否成功
+success_count number           成功数量
+fail_count    number           失败数量
+
+## API: /open/aftersale/noinfo/upload
+描述: 售后上传（无信息件）
+入参:
+data:               array
+  - 		        object
+    as_id:          integer, 必填, 聚水潭售后单号, 修改时必须大于0, 新增时为0
+    as_date:        string, 可选, 售后申请日期, 如果为空, 则为当前时间
+    outer_as_id:    string, 可选, 外部售后单号, 如果为空, 聚水潭随机生成
+    type:           string, 必填, 售后类型, 目前仅支持'普通退货'
+    logistics_company: string, 可选, 退货快递公司, 可更新
+    l_id:           string, 可选, 退货物流单号, 可更新
+    shop_id:        integer, 必填, 店铺编号, 0代表线下, -1代表不知道店铺
+    shop_status:    string, 可选, 售后状态, 可更新
+    question_type:  string, 可选, 问题类型, 可更新
+    question_reason: string, 可选, 退款原因, 最大长度100, 可更新
+    remark:         string, 可选, 备注, 最大长度500, 可更新
+    freight:        number, 可选, 卖家应退运费
+    items:          array
+      - 	        object
+        sku_id:     string, 必填, 商家商品编码
+        qty:        integer, 必填, 退货数量
+        amount:     string, 可选, SKU退款金额
+        name:       string, 可选, 商品名称, 最大长度100, 如果为空会尝试从商家商品资料中填充
+        pic:        string, 可选, 图片路径, 最大长度300, 如果为空会尝试从商家商品资料中填充
+        properties_value: string, 可选, 属性规格, 最大长度100, 如果为空会尝试从商家商品资料中填充
+        batch_id:   string, 可选, 生产批次号
+        produced_date: string, 可选, 生产日期
+        expiration_date: string, 可选, 到期日
+        type:        string, 必填, 目前仅支持'退货'
+        des:         string, 可选, 备注
+出参:
+参数接口                类型       示例值   说明
+code                integer           状态码
+issuccess           boolean           执行结果
+msg                 string            提示信息
+data                array
+  - 		        object
+    as_id           string           内部单号
+    outer_as_id     string           外部单号
+    success         boolean          结果: true成功/false失败
+    message         string           提示信息
+
+
+## API: /open/aftersale/upload
+描述: 售后上传
+入参:
+data:               array ,
+  shop_id:          integer, 必填, 店铺编号
+  outer_as_id:      string, 必填, 退货款单号, 平台唯一
+  so_id:            string, 必填, 平台订单号
+  type:             string, 必填, 售后类型, 可选: 普通退货, 其它, 拒收退货, 仅退款, 投诉, 补发, 换货, 维修
+  logistics_company: string, 可选, 快递公司
+  l_id:             string, 可选, 退货物流单号
+  receiver_name_en: string, 可选, 收货人(仅针对换货补发类型的售后单有效)
+  receiver_mobile_en: string, 可选, 联系手机(仅针对换货补发类型的售后单有效)
+  shop_status:      string, 可选, 平台售后状态
+  remark:           string, 可选, 备注
+  good_status:      string, 可选, 货物状态
+  question_type:    string, 必填, 问题类型
+  total_amount:     number, 可选, 原单金额
+  refund:           number, 必填, 卖家应退金额
+  payment:          number, 必填, 买家应补偿金额
+  warehouse_type:   number, 可选, 仓库类型, 1=主仓, 2=销退仓, 3=次品仓, 4-8=自定义仓
+  wms_co_id:        number, 可选, 收货仓编码
+  receiver_state:   string, 可选, 省份(换货补发售后单)
+  receiver_city:    string, 可选, 城市(换货补发售后单)
+  receiver_district: string, 可选, 区县(换货补发售后单)
+  receiver_address: string, 可选, 收货地址(换货补发售后单)
+  send_lc_id:       string, 可选, 寄出快递编码
+  send_lc_name:     string, 可选, 寄出快递名称
+  items:             array of object, 必填, 商品列表
+    outer_oi_id:    string, 可选, 平台订单明细编号
+    sku_id:         string, 必填, 商家商品编码
+    qty:            integer, 必填, 退货数量
+    amount:         number, 必填, SKU退款金额
+    type:           string, 必填, 商品售后类型: 退货/换货/其它/补发
+    name:           string, 可选, 商品名称
+    pic:            string, 可选, 图片地址
+    properties_value: string, 可选, 属性规格
+    des:            string, 可选, 备注
+    freight:        number, 可选, 卖家应退运费
+出参:
+参数接口           类型       示例值     说明
+code            integer      0        错误码
+msg             string                错误描述
+data            object
+  datas         array                 数据集合
+    - 		    object
+      msg        string              执行结果描述
+      as_id      integer             内部售后单号
+      issuccess  boolean             是否成功
+      so_id      string              线上单号
+      outer_as_id string             外部售后单号
+      o_id       integer             内部单号
+      id         integer
+      order_type string
+      oaid       string
+
+## API: /open/aftersale/received/query
+描述: 销售退仓-实际收货查询
+入参:
+page_size:      integer, 可选, 默认30, 最大不超过50
+modified_begin: string, 可选, 修改开始时间, 和结束时间必须同时存在, 时间间隔不能超过七天
+modified_end:   string, 可选, 修改结束时间, 和开始时间必须同时存在, 时间间隔不能超过七天
+so_ids:         array of string, 可选, 外部订单号列表
+start_ts:       integer, 可选, 时间戳
+o_ids:          array of string, 可选, ERP内部订单号
+page_index:     integer, 可选, 第几页, 从1开始, 默认1
+shop_id:         string, 可选, 退货店铺
+owner_co_ids:    string, 可选, 货主编码, 多个用逗号隔开
+date_type:       integer, 可选, 日期类型, 0修改时间, 1创建日期, 4实际出入库时间
+as_ids:         array of integer, 可选, 售后单号列表, 最大50
+io_ids:         array of integer, 可选, 退仓单号列表, 最大50
+wms_co_id:      number, 可选, 收货仓编码
+出参:
+参数接口             类型       示例值   说明
+code                integer   0        错误码
+msg                 string    执行成功  错误描述
+data                object
+  page_size         integer   30       每页多少条
+  page_index        integer   1        第几页
+  data_count        integer   2        总条数
+  page_count        integer   1        总页数
+  has_next          boolean   false    是否有下一页
+  datas             array              数据集合
+    - 			     object
+      io_id          integer   1396669  退仓单号(唯一值)
+      o_id           integer   3782517  内部单号
+      so_id          string    2231EW    线上单号
+      as_id          integer   21334    售后订单号
+      owner_co_id    number              货主编码
+      owner_co_name  string              货主名称
+      l_id           string              物流单号
+      logistics_company string            物流公司名称
+      creator        number              创建人编码
+      creator_name   string              创建人名称
+      io_date        string    2021-09-29 15:37:45 入库日期
+      warehouse      string    销售退货仓库  仓库名称
+      modified       string    2021-09-29 15:37:45  修改时间
+      lc_id          string              物流公司编码
+      shop_id        integer   10156621  店铺编号
+      aftersale_remark string            售后备注
+      ts             number              时间戳
+      status         string              单据状态(Confirmed已确认, Cancelled作废)
+      wh_id          integer   2        仓库代码(1主仓, 2销退仓, 3进货仓, 4次品仓)
+      wms_co_id      integer   12252    分仓编号
+      drp_co_name    string              分销商名称
+      drp_co_id_to  integer              供销商编号
+      drp_co_id_from integer              分销商编码
+      type           string              售后类型: 普通退货, 其它, 拒收退货, 仅退款, 投诉, 补发, 换货, 维修
+      items          array              商品集合
+        - 		     object
+          io_id       integer   1396669  退仓单号
+          sku_id      string    EDENBO121200T175 商品编码
+          i_id        string              款式编码
+          unit        string              单位
+          qty         integer   1        商品数量
+          name        string              商品名称
+          properties_value string    遮色175  属性值
+          sale_price  number    1.0      销售价格
+          sale_amount number    1.0      销售总金额
+          ioi_id      integer   1396669  退仓子单号, 用于区分货品的行号
+          raw_so_id   string              原始线上单号
+          bu_id       number              运营云仓编码
+          batchs      array              批次信息集合
+            - 		  object
+              batch_no    string              批次号
+              ioi_id      number              退仓子单号, 用于区分货品的行号
+              sku_id      string              商品编码
+              qty         integer              商品数量
+              product_date string              批次日期
+              supplier_id string              供应商编号
+              supplier_name string              供应商名称
+              expiration_date string              有效期至
+          sns                   array              唯一码集合
+            - 		            object
+              sku_id            string              商品编码
+              sn                string              SN码

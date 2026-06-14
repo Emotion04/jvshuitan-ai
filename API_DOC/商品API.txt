@@ -1,0 +1,854 @@
+## API: /open/webapi/itemapi/category/addorupdate
+描述：商品类目上传/更新
+
+入参:
+参数名称          参数类型   是否必填   示例值       参数描述
+----              object
+c_name            string    是        @string     分类名
+parent_c_id       number    否        0           父级分类id
+c_id              number    否        1441261765  分类Id(创建时系统自动生成的值, 修改时需要传)
+sort              number    否        1           排序
+is_pv             boolean   否        false       是否添加PV
+pv_names          array     否                    商品类目 (只能新增颜色尺码类的属性, 不支持自定义属性新增, 属性不支持更新)
+                  string    否        @string
+enable            boolean   否                    是否启用; 默认null不修改
+
+出参:
+参数接口          参数类型   示例值     说明
+----              object
+code              string              错误码
+msg               string              错误描述
+data              object
+  c_id            number              类目id
+  parent_c_id     number              父级类目id
+request_id        string              请求ID
+
+## API: /open/webapi/itemapi/skulink/bindskulinks
+描述：绑定/解绑商品对应关系
+
+入参:
+参数接口          参数类型   是否必填   示例值           说明
+----              object                
+bind              boolean    是        true           绑定/解绑
+output_links      boolean    是        true           返回成功结果集
+links             array      是                       商品数据集合
+                  object                              商品对应关系
+  shop_id         integer    是        4              店铺id
+  shop_i_id       string     是        20220815001    平台店铺款式id
+  shop_sku_id     string     是        202208150012   平台店铺商品编码
+  link_sku_id     string     是        hg012-6        对应商品编码 (解绑时可空)
+
+出参:
+参数接口          参数类型    示例值     说明
+----              object
+code              integer             错误码, 0=成功
+data              array               返回数据
+                  object
+    shop_id         number             店铺id
+    shop_i_id       string             平台店铺款式id
+    shop_sku_id     string             平台店铺商品编码
+    link_sku_id     string             对应商品编码 (解绑时可空)
+    msg             null               错误信息
+    request_id      null
+
+## API: /open/webapi/itemapi/itemsku/itemskubatchupload
+描述：批量上传/更新普通商品资料（新版）
+
+入参：
+  is_update:           boolean,  可选,  示例值,  是否允许更新，默认true，false将跳过当前行
+  is_add_labels:       boolean,  可选,  示例值,  是否追加商品标签，默认true，false全量覆盖
+  is_add_other_code:   boolean,  可选,  示例值,  是否追加辅助码，默认true，false全量覆盖
+  is_over_item:        boolean,  可选,  示例值,  是否覆盖款，默认true: 款下有多个商品，取第一个商品维护内容覆盖到款，false: 不覆盖款有值的字段
+  items:               array,    必填,  示例值,  商品数据列表（一次最大上传500条）
+    i_id:              string,   必填,  示例值,  款式编码
+    sku_id:            string,   必填,  示例值766102360018017083,  商品编码
+    batch_enabled:     boolean,  可选,  示例值,  是否开启批次生产批次
+    is_series_number:  boolean,  可选,  示例值,  是否开启序列号
+    shelf_life:        number,   可选,  示例值,  保质期(天)
+    hand_day:          number,   可选,  示例值,  临期天数
+    reject_lifecycle:  number,   可选,  示例值,  保质期禁收天数
+    lockup_lifecycle:  number,   可选,  示例值,  保质期禁售天数
+    advent_lifecycle:  number,   可选,  示例值,  保质期临期预警天数
+    production_licence:string,   可选,  示例值,  生产许可证
+    labels:            array,    可选,  示例值,  标签
+                      string,   可选,  示例值,
+    remove_labels:     array,    可选,  示例值,  删除标签
+                      string,   可选,  示例值,
+    category_propertys:object,   可选,  示例值,  按款显示时商品列表里的属性，传值时商品分类需存在；字段名称及字段值都可自定义，可更新
+      111:             string,   可选,  示例值,  自定义属性
+      222:             string,   可选,  示例值,
+    remark:            string,   可选,  示例值,  备注
+    supplier_i_id:     string,   可选,  示例值,  供应商款式编码
+    sku_code:          string,   可选,  示例值,  国标码
+    name:              string,   可选,  示例值,  名称
+    other1:            string,   可选,  示例值,  其它属性1
+    other2:            string,   可选,  示例值,  其它属性2
+    other3:            string,   可选,  示例值,  其它属性3
+    other4:            string,   可选,  示例值,  其它属性4
+    other5:            string,   可选,  示例值,  其它属性5
+    other6:            string,   可选,  示例值,  其它属性6
+    other7:            string,   可选,  示例值,  其它属性7
+    other8:            string,   可选,  示例值,  其它属性8
+    other9:            string,   可选,  示例值,  其它属性9
+    other10:           string,   可选,  示例值,  其它属性10
+    unit:              string,   可选,  示例值,  单位
+    supplier_sku_id:   string,   可选,  示例值,  供应商商品编码
+    market_price:      string,   可选,  示例值,  市场吊牌价
+    weight:            string,   可选,  示例值,  重量
+    l:                 number,   可选,  示例值,  长
+    w:                 number,   可选,  示例值,  宽
+    h:                 number,   可选,  示例值,  高
+    brand:             string,   可选,  示例值,  品牌
+    sale_price:        string,   可选,  示例值,  基本售价
+    cost_price:        string,   可选,  示例值,  成本价
+    fj_price_rate:     number,   可选,  示例值,  成本价比率
+    short_name:        string,   可选,  示例值,  商品简称
+    properties_value:  string,   可选,  示例值,  颜色规格
+    supplier_name:     string,   可选,  示例值,  供应商名称
+    purchase_price:    number,   可选,  示例值,  采购成本价
+    vc_name:           string,   可选,  示例值,  虚拟分类
+    other_code:        string,   可选,  示例值,  辅助码
+    category:          string,   可选,  示例值衣服-上衣-连衣裙,  分类名称 (根目录空格-空格子目录)
+    item_type:         string,   可选,  示例值,  商品属性
+    enabled:           number,   可选,  示例值,  商品状态: 1启用/-1禁用/0备用,默认启用
+    other_price1:      number,   可选,  示例值,  其它价格1
+    other_price2:      number,   可选,  示例值,  其它价格2
+    other_price3:      number,   可选,  示例值,  其它价格3
+    other_price4:      number,   可选,  示例值,  其它价格4
+    other_price5:      number,   可选,  示例值,  其它价格5
+    stock_disabled:    boolean,  可选,  示例值,  禁止同步，true=禁止，false=允许
+    pic:               string,   可选,  示例值,  商品图片
+    pic_big:           string,   可选,  示例值,  商品大图
+    item_pic:          string,   可选,  示例值,  款图片
+    pics:              array,    可选,  示例值,  多图，最大支持10张，pics有值时，忽略pic、pic_big字段
+                       string,   可选,  示例值,
+    manufacturing_enterprise:string,可选,示例值,生产企业
+    registration_certificate_no:string,可选,示例值,注册证
+    batch_format:      string,   可选,  示例值年月日,  生产日期格式
+    expiration_date:   string,   可选,  示例值2026-10-13,  许可证到期
+    batch_end_format: string,   可选,  示例值年月日,  有效期格式
+    storeage:          string,   可选,  示例值储运方式3,  储运方式
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number             错误码
+  ---- data     array              为空则全部成功
+  ----          object
+    sku_id      string             商品编码
+    message     string             错误描述
+  msg           null                错误信息
+  request_id    null                请求id
+
+## API: /open/webapi/itemapi/itemskuim/itemupload
+描述：商品款式更新
+
+入参：
+  items:               array,  必填,  示例值,  最大500条
+    i_id:              string, 必填,  示例值test111,  款式编码
+    name:              string, 可选,  示例值,  名称
+    brand:             string, 可选,  示例值,  品牌
+    category:          string, 可选,  示例值,  分类
+    vc_name:           string, 可选,  示例值,  虚拟分类
+    supplier_name:     string, 可选,  示例值,  供应商名称
+    supplier_i_id:     string, 可选,  示例值,  供应商款式编码
+    sale_price:        number, 可选,  示例值,  基本售价
+    market_price:      number, 可选,  示例值,  市场吊牌价
+    cost_price:        number, 可选,  示例值,  成本价
+    weight:            number, 可选,  示例值,  重量
+    unit:              string, 可选,  示例值,  单位
+    item_type:         string, 可选,  示例值,  商品属性
+    l:                 number, 可选,  示例值,  长
+    w:                 number, 可选,  示例值,  宽
+    h:                 number, 可选,  示例值,  高
+    remark:            string, 可选,  示例值,  备注
+    pic:               string, 可选,  示例值,  主图
+    pic2:              string, 可选,  示例值,  辅图
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number             错误码
+  ---- data     array
+  ----          object
+    i_id        string             款式编码（只返回失败的）
+    message     string             错误描述
+  msg           string
+  request_id    null
+
+## API: /open/webapi/itemapi/itemsku/queryitemskuopshistory
+描述：商品恢复数据查询
+
+入参：
+  current_page:    number, 必填, 示例值, 页码
+  page_size:       number, 必填, 示例值, 每页条数(一页最大2000条)
+  start_time:      string, 必填, 示例值, 开始时间
+  end_time:        string, 必填, 示例值, 结束时间
+  creatornames:    string, 可选, 示例值, 创建人名称
+  skuid:           string, 可选, 示例值, 商品编码
+  iid:             string, 可选, 示例值, 款式编码
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number
+  ---- data     object
+    ---- page   object
+      current_page number
+      page_size    number
+      count        number
+      pages        number
+      index        number
+    ---- list   array
+      ----      object
+        autoid             number   自增编号
+        operation_type     string   操作类型
+        operation_description string 操作描述
+        created            string   创建时间
+        creator_name       string   创建人名称
+        sku_id             string   商品编码
+        i_id               string   款式编码
+        name               string   商品名称
+        properties_value   string   颜色及规格
+        sku_type           string   商品类型
+        recovery_count     null     恢复次数
+  msg           null
+  request_id    null
+
+## API: /open/webapi/itemapi/itemsku/setskubins
+描述：更新商品库容信息
+
+入参：
+  - array
+    - object
+      sku_id:        string,  必填, 示例值#000000002comine, 商品编码
+      bin:           string,  可选, 示例值, 主仓位
+      other_bin:     array,   可选, 示例值, 补充仓位
+                     string, 可选, 示例值
+      min_qty:       integer,可选, 示例值, 库容下限
+      max_qty:       integer,可选, 示例值, 库容上限
+      overflow_qty:  integer,可选, 示例值, 溢出数量
+      pack_qty:      integer,可选, 示例值, 标准装箱数
+      pack_volume:   number,  可选, 示例值, 装箱体积
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number
+  ---- data     array      返回结果
+  ----          object
+    sku_id      string             商品编码
+    issuccess   boolean            是否成功
+    msg         string             提示信息
+  msg           string
+  requestId     null
+
+## API: /open/jushuitan/itemsku/costprice/upload
+描述：商品历史成本价上传
+
+入参：
+  datas:              array,  必填, 示例值,
+    sku_id:           string, 必填, 示例值, 商品编码
+    end_date:         string, 必填, 示例值, 截止时间
+    cost_price:       string, 必填, 示例值, 历史成本价
+    is_clear_old:     boolean,可选, 示例值, 是否清除原历史成本价后导入
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number             状态码
+  issuccess     boolean            是否成功
+  msg           string             描述信息
+
+## API: /open/webapi/itemapi/bom/save
+描述：BOM信息上传
+
+入参：
+  bom_list:           array,  可选, 示例值, 商品主料集合
+    rm_qty:           number, 可选, 示例值2.5, 主料数量, 不填默认1
+    outer_sku_id:     string, 必填, 示例值####0711新品_1, 成品商品编码
+    map_outer_sku_id: string, 必填, 示例值####0711新品_2aa444, 主料商品编码
+    i_id:             string, 必填, 示例值####0711新品_1, 款式编码
+    is_delete:        boolean,可选, 示例值, 是否删除主料, 默认false
+  minor_list:         array,  可选, 示例值, 商品辅料集合
+    outer_sku_id:     string, 必填, 示例值####0711新品_1312312aa2, 辅料商品编码
+    i_id:             string, 必填, 示例值####0711新品_1, 款式编码
+    is_delete:        boolean,可选, 示例值, 是否删除辅料, 默认false
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number
+  data          boolean
+  msg           string
+
+## API: /open/jushuitan/itemsku/upload
+描述：普通商品资料上传/更新（旧版）
+
+入参：
+  items: array, 必填, 商品列表
+    sku_id:             string, 必填, 示例值001C0812, 商品编码
+    i_id:               string, 必填, 示例值001C0812, 款式编码，可更新
+    brand:              string, 可选, 示例值NIKE12, 品牌，可更新
+    vc_name:            string, 可选, 示例值虚拟分类12, 虚拟分类，可更新
+    c_name:             string, 可选, 商品分类，必须是[商品类目管理]中的叶子节点，可更新
+    s_price:            number, 可选, 基本售价，可更新
+    item_type:          string, 可选, 示例值成品, 商品属性，可选值["成品","半成品","原材料","包材"]，可更新
+    l:                  number, 可选, 示例值1, 长，可更新
+    w:                  number, 可选, 示例值3, 宽，可更新
+    h:                  number, 可选, 示例值1, 高，可更新
+    pic:                string, 可选, 示例值1231, 图片地址（款图片），可更新，varchar(300)
+    pic_big:            string, 可选, 示例值Pic_big1, 大图地址，可更新，varchar(300)
+    sku_pic:            string, 可选, 示例值Sku_pic11, 商品图片（sku图片），可更新，varchar(300)
+    name:               string, 必填, 示例值短袖112, 名称，可更新
+    remark:             string, 可选, 示例值123, 备注，可更新
+    properties_value:   string, 可选, 示例值蓝色;XXL, 颜色及规格，可更新（最多100个字符，1个汉字等于1个字符）
+    short_name:         string, 可选, 示例值短袖12, 简称，可更新
+    weight:             number, 可选, 示例值1.52, 重量，可更新
+    enabled:            integer, 可选, 示例值-1, 是否启用，默认值1, 可选值:-1=禁用,0=备用,1=启用，可更新
+    supplier_name:      string, 可选, 示例值供应商1, 供应商名称，可更新
+    sku_code:           string, 可选, 示例值648125644612, 国标码，可更新
+    supplier_sku_id:    string, 可选, 示例值sup_sku_id12, 供应商商品编码，可更新
+    supplier_i_id:      string, 可选, 示例值sup_i_id12, 供应商款式编码，可更新
+    other_price_1:      number, 可选, 其它价格1，可更新
+    other_price_2:      number, 可选, 其它价格2，可更新
+    other_price_3:      number, 可选, 其它价格3，可更新
+    other_price_4:      number, 可选, 其它价格4，可更新
+    other_price_5:      number, 可选, 其它价格5，可更新
+    other_1:            string, 可选, 示例值2.11, 其它属性1，可更新
+    other_2:            string, 可选, 示例值2.21, 其它属性2，可更新
+    other_3:            string, 可选, 示例值2.31, 其它属性3，可更新
+    other_4:            string, 可选, 示例值2.41, 其它属性4，可更新
+    other_5:            string, 可选, 示例值2.51, 其它属性5，可更新
+    other_6:            string, 可选, 其它属性6，可更新
+    other_7:            string, 可选, 其它属性7，可更新
+    other_8:            string, 可选, 其它属性8，可更新
+    other_9:            string, 可选, 其它属性9，可更新
+    other_10:           string, 可选, 其它属性10，可更新
+    stock_disabled:     boolean,可选, 示例值true, 禁止同步，true=禁止，false=允许，可更新
+    c_price:            number, 可选, 成本价，可更新
+    market_price:       number, 可选, 示例值300, 市场吊牌价，可更新
+    unit:               string, 可选, 单位
+    labels:             array, 可选, 增加标签
+    batch_enabled:      boolean,可选, 是否启用生产批次，可更新
+    is_series_number:   boolean,可选, 是否启用序列号，可更新
+    other_code:         string, 可选, 辅助码；长度不超过500，系统中相关业务项需配置
+    shelf_life:         integer,可选, 保质期天数；必须大于0
+    hand_day:           integer,可选, 临期天数
+    rejectLifecycle:    integer,可选, 保质期禁收天数
+    lockupLifecycle:    integer,可选, 保质期禁售天数
+    adventLifecycle:    integer,可选, 保质期临期预警天数
+    CategoryPropertys:  object, 可选, 按款显示时商品列表里的属性，传值时商品类目需存在；字段名称及字段值都可自定义，可更新
+      年份:             string, 可选, 自定义属性名称和值
+    deletedlabels:      array, 可选, 移除标签
+    production_licence: string, 可选, 生产许可证
+    purchase_price:     number, 可选, 采购价
+    is_normal:          boolean,可选, 校验是否已经有了组合装商品编码，默认为false，入参为true则校验修改的sku类型不得为组合装，否则跳过不处理并输出错误信息
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          integer   0       错误码
+  msg           string    执行成功 错误描述
+  ---- data     object
+    ---- datas  array
+      ----      object
+        is_success string         是否上传成功
+        sku_id     string         商品编码
+        msg        string         执行信息
+
+## API: /open/webapi/itemapi/suppliersku/save
+描述：新增/修改商品多供应商
+
+入参：
+  supplier_id:     number, 必填, 示例值235438, 供应商Id
+  i_id:            string, 必填, 示例值#001, 款式编码
+  sku_id:          string, 必填, 示例值#001, 商品编码
+  supplier_sku_id: string, 可选, 示例值测试供应商商品编码1, 供应商商品编码
+  supplier_i_id:   string, 可选, 示例值测试供应商商品款号2, 供应商商品款号
+  cost_price:      number, 可选, 示例值null, 采购成本价
+  purchase_url:    string, 可选, 示例值, 采购链接
+  delivery_day:    number, 可选, 示例值null, 交货天数
+  pack_qty:        number, 可选, 示例值null, 装箱数
+  remark:          string, 可选, 示例值, 备注
+  is_default:      boolean,可选, 示例值null, 是否默认(true/false/null)，true为设置默认，false为移除，null为不操作
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          string
+  msg           string
+  request_id    string
+
+## API: /open/webapi/itemapi/suppliersku/getsupplierskulist
+描述：查询商品的多个供应商
+
+入参：
+  skuid:          string, 可选, 商品编码
+  iid:            string, 可选, 款式编码
+  supplier_id:    number, 可选, 供应商id
+  begin:          string, 可选, 示例值2023-01-31 16:40, 最早创建时间
+  end:            string, 可选, 示例值2023-03-17 17:44:43, 最晚创建时间
+  current_page:   number, 必填, 当前分页
+  page_size:      number, 必填, 分页数
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          string
+  msg           string
+  ---- data     object
+    ---- page   object
+      pages     number           第几页
+      count     number           总条数
+    ---- list   array
+      ----      object
+        i_id             string   商品款式编码
+        supplier_i_id    string   供应商商品款式编码
+        created          string   创建时间
+        purchase_url     string   采购链接
+        sku_id           string   商品编码
+        remark           string   备注
+        pack_qty         string   装箱数
+        supplier_sku_id  string   供应商商品编码
+        delivery_day     string   交货天数（天）
+        supplier_name    string   供应商名称
+        supplier_code    string   供应商编码
+        supplier_id      string   内部供应商编码
+        cost_price       number   成本价
+
+## API: /open/webapi/itemapi/itemsku/gethistorycostpricev2
+描述：获取商品历史成本价
+
+入参：
+  sku_ids:                       array, 必填, 商品编码列表
+  wms_co_ids:                    array, 可选, 仓储方列表（未传默认查询当前公司）
+  get_way:                       string, 可选, 获取方式：`all`(获取全部商品历史成本价) / `newest`(获取最新商品历史成本价)，默认`all`
+  is_use_item_sku_cost_price:    boolean,可选, 是否使用普通商品资料成本价（无历史成本价时），默认`true`
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number
+  ---- data     object
+    sku_history_cost_price_maps object 商品历史成本价字典，key为wmsCoId
+  msg           null
+  request_id    null
+
+## API: /open/webapi/itemapi/bom/getskubompagelist
+描述：商品BOM信息查询
+
+入参：
+  modified_start: string, 可选, 示例值2023-01-29, 修改开始时间，与结束时间间隔不超过30天
+  modified_end:   string, 可选, 示例值2023-02-28, 修改结束时间，与开始时间间隔不超过30天
+  sku_ids:        array, 可选, 商品编码列表，最大50个，与修改时间不能同时为空
+  page:           object, 必填
+    current_page: number, 必填, 当前页
+    page_size:    number, 必填, 页大小，最大2000
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number
+  ---- data     object
+    ---- list   array
+      ----      object
+        sku_id     string       商品编码
+        i_id       string       款式编码
+        ---- boms  array        主料BOM信息
+          ----    object
+            sku_id               number   主料商品编码
+            outer_sku_id         string   关联ERP内部主料商品编码
+            name                 string   商品名称
+            map_sku_id           number   主料关联编码autoid
+            map_outer_sku_id     string   主料关联编码
+            map_name             string   主料名称
+            properties_value     null     规格属性
+            map_properties_value null     关联规格属性
+            pic                  null     图片地址
+            rm_qty               number   主料数量
+            modifier_name        string   主料修改人
+            modified             string   主料修改时间
+        ---- bom_minors array    辅料BOM信息
+          ----    object
+            sku_id               number   辅料商品编码
+            outer_sku_id         string   关联ERP内部辅料商品编码
+            name                 string   商品名称
+            properties_value     string   规格属性
+            qty                  number   数量
+    ---- page   object
+      current_page  integer  当前页
+      page_size     integer  页大小
+  msg           null
+  request_id    null
+
+## API: /open/item/combinesku/upload
+描述：组合装商品上传（批量上传）
+
+入参：
+  is_cover:        boolean, 可选, 默认true, 存在商品是否覆盖更新
+  is_null_cover:   boolean, 可选, 默认false, 空值是否覆盖更新
+  items:           array, 必填, 一次最多上传50个组合商品
+    ----           object
+      sku_id:              string, 必填, 商品编码
+      i_id:                string, 可选, 商品款号，可更新
+      enty_sku_id:         string, 可选, 实体编码，只能使用普通商品已有的编码
+      name:                string, 可选, 商品名称，可更新
+      properties_value:    string, 可选, 组合颜色及规格，可更新
+      brand:               string, 可选, 品牌，可更新
+      cost_price:          integer,可选, 成本价，可更新
+      other_1~10:          string, 可选, 其他属性1-10，可更新
+      other_price_1~5:     number, 可选, 其他价格1-5，可更新
+      market_price:        integer,可选, 市场吊牌价，可更新
+      purchase_price:      integer,可选, 采购价，可更新
+      pic:                 string, 可选, 图片，可更新
+      short_name:          string, 可选, 简称，可更新
+      remark:              string, 可选, 备注，可更新
+      compose_sale_price:  integer,可选, 组合基本售价，可更新
+      enabled:             string, 可选, 状态（启用/备用/禁用），默认启用
+      childList:           array, 必填, 组合子商品列表
+        ----               object
+          src_sku_id:       string, 必填, 子商品编码，可更新
+          qty:             integer,必填, 子商品数量，可更新
+          sale_price:      number, 必填, 子商品应占售价，可更新
+      deleteLabels:        string, 可选, 移除标签（多个用逗号分隔）
+      labels:              string, 可选, 添加标签（逗号分隔，最多200字符）
+      is_add_labels:       string, 可选, 标签更新方式：true=追加，false=全覆盖
+      is_update_enty_sku_from_combine_sku: boolean, 可选, 是否按组合信息更新实体商品的售价/成本价等，默认false
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          string, 0 代表成功
+  issuccess     string, true 代表成功
+  msg           string, 执行描述
+
+## API: /open/sku/query
+描述：普通商品资料查询（按sku查询）
+
+入参：
+  page_index:       integer, 可选, 页码，默认1
+  page_size:        integer, 可选, 页大小，默认30，最大100
+  modified_begin:   string, 可选, 修改起始时间，与结束时间间隔≤7天
+  modified_end:     string, 可选, 修改结束时间，与起始时间间隔≤7天
+  sku_ids:          string, 可选, 商品编码列表（逗号分隔，最多20个）
+  exactly_name:     string, 可选, 商品名称（精确匹配）
+  name:             string, 可选, 商品名称（模糊匹配）
+  brand:            array, 可选, 品牌列表
+  i_ids:            array, 可选, 款式编码列表
+  date_field:       string, 可选, 时间字段（created/modified，默认modified）
+  flds:             string, 可选, 自定义返回字段列表（如purchase_price,pics）
+  sku_codes:        string, 可选, 辅助码
+  labels:           array, 可选, 包含标签列表
+  not_labels:       array, 可选, 排除标签列表
+  loadSkuBin:       boolean,可选, 是否查询库位信息（true=返回bin等字段）
+
+出参：
+  参数接口      参数类型   说明
+  ----          object
+  code          integer   错误码，0为成功
+  msg           string    错误描述
+  ---- data     object
+    page_size     integer   每页条数
+    page_index    integer   当前页码
+    data_count    integer   总条数
+    page_count    integer   总页数
+    has_next      boolean   是否有下一页
+    ---- datas    array
+      ----        object
+        sku_id               string   商品编码
+        i_id                 string   款式编码
+        name                 string   商品名称
+        short_name           string   商品简称
+        sale_price           number   销售价
+        cost_price           number   成本价
+        properties_value     string   颜色规格
+        color                string   颜色
+        c_id                 integer  类目ID
+        category             string   分类
+        pic_big               string   大图地址
+        pic                   string   图片地址
+        enabled              integer  状态（0备用/1启用/-1禁用）
+        weight               number   重量
+        market_price         number   市场价
+        brand                string   品牌
+        supplier_id          string   供应商编号
+        supplier_name        string   供应商名称
+        modified             string   修改时间
+        sku_code             string   国标码
+        supplier_sku_id      string   供应商商品编码
+        supplier_i_id        string   供应商商品款号
+        vc_name              string   虚拟分类
+        sku_type             string   商品类型
+        creator              integer  创建者ID
+        created              string   创建时间
+        remark               string   备注
+        item_type            string   商品属性（成品/半成品/原材料/包材）
+        stock_disabled       integer  是否禁止同步（0启用/1禁用/2部分禁用）
+        unit                 string   单位
+        shelf_life           integer  保质期
+        labels               string   商品标签（逗号分隔）
+        production_licence   string   生产许可证
+        l/w/h                number   长宽高
+        is_series_number     boolean  是否开启序列号
+        other_price_1~10     number   其他价格1-10
+        other_1~10          string   其他属性1-10
+        stock_type           string   链接同步状态
+        sku_codes            string   辅助码
+        autoid               integer  系统自增ID
+        batch_enabled        string   是否开启生产批次开关
+        bin/other_bin        string   主/补充仓位（需loadSkuBin=true）
+        min_qty/max_qty      number   库容上下限（需loadSkuBin=true）
+        overflow_qty         number   溢出数量（需loadSkuBin=true）
+        pack_qty/pack_volume number   标准装箱数/体积（需loadSkuBin=true）
+
+## API: /open/mall/item/query
+描述：普通商品查询（按款查询）
+
+入参：
+  modified_begin:   string, 可选, 修改起始时间，与结束时间间隔≤7天
+  modified_end:     string, 可选, 修改结束时间，与起始时间间隔≤7天
+  only_item:        boolean,可选, 是否只返回款式信息，不返回SKU明细
+  i_ids:            array, 可选, 款式编码列表（最多20个）
+  page_index:       integer,可选, 页码，默认1
+  page_size:        integer,可选, 页大小，默认30，最大50
+  item_flds:        array, 可选, 需返回的款式字段列表
+  itemsku_flds:     array, 可选, 需返回的SKU字段列表
+  date_field:       string, 必填, 时间字段（created/modified）
+
+出参：
+  参数接口      参数类型   说明
+  ----          object
+  code          integer   错误码，0为成功
+  msg           string    错误描述
+  ---- data     object
+    page_size     integer   每页条数
+    page_index    integer   当前页码
+    data_count    integer   总条数
+    page_count    integer   总页数
+    has_next      boolean   是否有下一页
+    ---- datas    array
+      ----        object
+        i_id                 string   款式编码
+        co_id                integer  公司编号
+        name                 string   商品名称
+        c_id                 integer  分类ID
+        c_name               string   分类名称
+        s_price              number   款式基本售价
+        c_price              number   款式成本价
+        remark               string   备注
+        pic                  string   款式主图
+        created              string   创建时间
+        modified             string   修改时间
+        brand                string   品牌
+        weight               number   重量
+        market_price         string   吊牌价
+        vc_name              string   虚拟分类
+        item_type            string   商品属性（成品/半成品/原材料/包材）
+        l/w/h                number   长宽高
+        shelf_life           integer  保质期
+        ---- skus           array    SKU列表（only_item=false时返回）
+          ----               object
+            co_id             integer  公司编号
+            sku_id            string   商品编码
+            i_id              string   款式编码
+            name              string   商品名称
+            c_id              integer  分类ID
+            brand             string   品牌
+            market_price      number   吊牌价
+            sale_price        number   售价
+            cost_price        number   成本价
+            enabled           integer  状态（-1禁用/0备用/1启用）
+            category          string   分类
+            creator           string   创建人编号
+            modifier          string   修改人编号
+            creator_name      string   创建人名称
+            modifier_name     string   修改人名称
+            properties_value  string   规格属性
+            sku_code          string   国际码
+            purchase_price    integer  采购价
+            pic               string   图片地址
+            pic_big           string   大图地址
+            short_name        string   简称
+            item_type         string   商品属性
+            supplier_id       integer  供应商编号
+            supplier_name     string   供应商名称
+            supplier_sku_id   string   供应商商品编码
+            supplier_i_id    string   供应商款式编码
+            remark            string   备注
+            vc_name           string   虚拟分类
+            l/w/h             number   长宽高
+            other_price_1~5   number   其他价格1-5
+            labels            string   商品标签
+            other_1~5         string   其他属性1-5
+            unit              string   单位
+            shelf_life        string   保质期
+            productionbatch_format string 生产批次信息
+            production_licence string   生产许可证
+            drp_co_id_to      integer  供销商编号
+            ---- ups         array    类目属性列表
+              ----           object
+                p_id/pv_id    integer  属性/属性值编号
+                p_name/pv_value string 属性/属性值名称
+
+## API: /open/category/query
+描述：商品类目查询
+
+入参：
+  modified_begin: string, 可选, 修改开始时间
+  modified_end:   string, 可选, 修改结束时间
+  page_index:     integer,可选, 页码，默认1
+  page_size:      integer,可选, 页大小，默认10
+  c_ids:          array, 可选, 类目ID集合
+  parent_c_ids:   array, 可选, 父级类目ID集合
+
+出参：
+  参数接口      参数类型   说明
+  ----          object
+  code          integer   错误码，0为成功
+  msg           string    错误描述
+  ---- data     object
+    page_size     integer   每页条数
+    page_index    integer   当前页码
+    data_count    integer   总条数
+    page_count    integer   总页数
+    has_next      boolean   是否有下一页
+    ---- datas    array
+      ----        object
+        c_id         integer  类目ID
+        parent_c_id  integer  父级类目ID
+        modified     string   修改时间
+        name         string   类目名称
+
+## API: /open/combine/sku/query
+描述：组合装商品查询  
+
+入参：
+  page_index:             integer, 可选, 页码，默认1
+  page_size:              integer, 可选, 页大小，默认30，最大50
+  modified_begin:         string, 可选, 修改起始时间，与结束时间间隔≤7天
+  modified_end:           string, 可选, 修改结束时间，与起始时间间隔≤7天
+  sku_ids:                string, 可选, 组合装商品编码列表（逗号分隔，最多20个）
+  i_ids:                  array, 可选, 组合装款式编码列表
+  combine_itemsku_flds:   array, 可选, 自定义返回字段列表（如enty_sku_id,category）
+
+出参：
+  参数接口      参数类型   说明
+  ----          object
+  code          integer   错误码，0为成功
+  msg           string    错误描述
+  ---- data     object
+    page_size     integer   每页条数
+    page_index    integer   当前页码
+    data_count    integer   总条数
+    page_count    integer   总页数
+    has_next      boolean   是否有下一页
+    ---- datas    array
+      ----        object
+        i_id                 string   组合装款式编码
+        name                 string   组合装商品名称
+        short_name           string   组合装简称
+        vc_name              string   虚拟分类
+        pic                  string   图片地址
+        properties_value     string   颜色及规格
+        sale_price           number   组合装售价
+        weight               number   组合装重量
+        sku_id               string   组合装商品编码
+        modified             string   修改时间
+        created              string   创建时间
+        enty_sku_id          string   实体编码
+        labels               string   商品标签
+        brand                string   品牌
+        cost_price           number   成本价
+        enabled              number   状态（1启用/0备用/-1禁用）
+        sku_code             string   国标码
+        other_price_1~5      number   其他价格1-5
+        other_1~5            string   其他属性1-5
+        l/w/h/volume         number   长宽高/体积
+        item_type            string   商品属性
+        remark               string   备注
+        sku_qty              integer  子商品数量
+        ---- items           array    子商品列表
+          ----               object
+            src_sku_id      string   子商品编码
+            qty             integer  子商品数量
+            sale_price      number   应占售价
+            modified        string   修改时间
+            combine_sku_id  string   组合装商品编码
+
+## API: /open/skumap/query
+描述：店铺商品资料查询
+
+入参：
+  page_index:         integer, 可选, 页码，默认1
+  page_size:          integer, 可选, 页大小，默认30，最大50
+  modified_begin:     string, 可选, 修改起始时间，与结束时间间隔≤7天
+  modified_end:       string, 可选, 修改结束时间，与起始时间间隔≤7天
+  link_modified_begin:string, 可选, 商品对应关系修改起始时间
+  link_modified_end:  string, 可选, 商品对应关系修改结束时间
+  sku_ids:            string, 可选, 商品编码列表（逗号分隔，最多20个）
+  shop_id:            integer,可选, 店铺编号
+  created_begin:      string, 可选, 创建起始时间
+  created_end:        string, 可选, 创建结束时间
+
+出参：
+  参数接口      参数类型   说明
+  ----          object
+  code          integer   错误码，0为成功
+  msg           string    错误描述
+  ---- data     object
+    page_size     integer   每页条数
+    page_index    integer   当前页码
+    data_count    integer   总条数
+    page_count    integer   总页数
+    has_next      boolean   是否有下一页
+    ---- datas    array
+      ----        object
+        co_id               integer  公司编号
+        shop_id             integer  店铺编号
+        channel             string   来源平台
+        i_id                string   线上款式编码
+        sku_id              string   线上商品编码
+        shop_i_id           string   店铺款式编码
+        shop_sku_id         string   店铺商品编码
+        modified            string   修改时间
+        link_modified       string   商品对应关系修改时间
+        enabled             boolean  是否上架
+        c_id                integer  类目ID
+        raw_sku_id          string   原始商品编码
+        shop_price          string   平台价格
+        name                string   平台商品名称
+        properties_value    string   线上颜色规格
+        pic                 string   款式图片
+        created             string   创建时间
+        shop_created        string   平台创建时间
+        pull_off_time       string   下架时间
+        outer_sku_code      string   线上国标码
+        type                integer  链接同步设置（0开启/2禁止/3关系禁止/254/255锁定）
+        shop_qty            number   店铺库存
+        link_sku_id         string   对应商品编码
+        sale_price_min/max  integer  售价上下限
+
+## API: /open/jushuitan/skumap/upload
+描述：店铺商品资料上传
+
+入参：
+  items:  array, 可选, 商品列表，每个元素为对象：
+    sku_id:             string, 必填, 线上商品编码（可更新）
+    shop_i_id:          string, 必填, 平台店铺款式编码
+    shop_sku_id:        string, 必填, 平台店铺商品编码
+    shop_id:            integer,必填, 店铺编号
+    i_id:               string, 可选, 线上款式编码（可更新）
+    sku_code:           string, 可选, 国标码（可更新）
+    original_sku_id:    string, 可选, 原始商品编码（可更新）
+    name:               string, 可选, 商品名称（可更新）
+    shop_properties_value:string,可选, 线上颜色规格（可更新）
+    sku_sign:           string, 可选, 商品标识（如零售/阶梯，可更新）
+    shop_sku_url:       string, 可选, 线上链接（可更新）
+
+出参：
+  参数接口      参数类型   说明
+  ----          object
+  code          integer   错误码，0为成功
+  msg           string    错误描述
+  data          object    无具体数据结构，仅表示请求结果

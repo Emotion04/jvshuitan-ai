@@ -1,0 +1,237 @@
+## API: /open/purchasein/received/upload
+描述: 入库单确认
+入参:
+io_id:  	integer, 必填, 示例值:232324, 进仓单号
+items:  	array, 必填, 商品信息
+  -     	object, 可选
+    qty:        integer, 必填, 示例值:2, 实收数量
+    sku_id:     string, 必填, 示例值:1000000000210, 商品编码
+出参:
+参数接口   		类型      	 示例值   	说明
+code       		integer  	  0       	 错误码
+msg        		string     	执行成功  	错误描述
+data       		object               	业务返回结果
+
+## API: /open/webapi/wmsapi/purchasein/createbatch
+描述: 生成采购入库单-支持批量
+入参:
+is_confirm:       boolean, 必填, 示例值:true, 是否自动确认单据, 默认false状态待确认
+external_id:      string, 必填, 示例值:223208021254571, 外部采购入库单号, 唯一
+supplier_id:      number, 必填, 示例值:123126, 供应商内部编号, 如果传了po_id为非必填且取值为po_id单据中的供应商编码
+po_id:            number, 可选, 示例值:26917, 采购单/加工单单号
+bio_id:           number, 可选, 预约入库单号
+outer_po_id:      number, 可选, 货主采购单号
+wms_co_id:        number, 可选, 示例值:10177593, 分仓编码
+warehouse:        number, 可选, 仓库编码(主仓=1, 销退仓=2, 进货仓=3, 次品仓=4, 自定义仓以此类推)
+remark:           string, 可选, 采购单备注
+tax_rate:         number, 可选, 税率
+co_id:            string, 可选, 货主仓库编号
+lock_wh_name:     string, 可选, 虚拟仓名称
+lock_wh_id:       string, 可选, 虚拟仓编码(对应wh_id)
+user_id:          string, 可选, 用户编码(不填写默认为0, 影响报表统计)
+channel:          string, 可选, 创建人; 不填写默认@open
+is_in_by_pack:    boolean, 可选, 是否按箱入库
+is_create_pack_by_item: boolean, 可选, 是否到商品明细上传箱号
+old_pack_id:      string, 可选, 已有箱号(is_in_by_pack为true有效)
+is_check_mix_pack: boolean, 可选, 是否校验混装, 传true时混装会报错, 已有箱混装也会报错(is_in_by_pack为true有效)
+is_bulk_pack:     boolean, 可选, 是否点数批量装箱(is_in_by_pack为true有效)
+pack_qty:         number, 可选, 箱数(is_in_by_pack为true且非is_bulk_pack有效)
+items:            array, 必填, 最大1000条商品明细
+  -               object, 可选
+    qty:              number, 必填, 示例值:1, 数量
+    tax_rate:         number, 可选, 示例值:10.2, 税率
+    sku_id:           string, 必填, 示例值:0012, 商品编码
+    pack_id:          string, 可选, 箱号
+    sku_sn:           array, 可选, 序列号(非黄金版使用, 普通商品资料的唯一码开关开启后才会保存)
+    sku_sn_list:      array, 可选, 序列号(erp黄金版使用)
+      -               object, 可选
+        sku_sn:       string, 必填, 唯一码
+    cost_price:       number, 可选, 唯一码成本价
+    remark:           string, 可选, 备注
+    weight:           number, 可选, 重量
+    certificate_no:   string, 可选, 黄金版叫证书编号, 非黄金版叫辅助唯一码
+    processing_charges: number, 可选, 加工费(黄金版专用参数)
+    processing_price: number, 可选, 加工费单价(黄金版专用参数)
+    raw_material_price: number, 可选, 原材料单价(黄金版专用参数)
+    raw_material_amount: number, 可选, 原材料成本(黄金版专用参数)
+    surcharge:        number, 可选, 附加费(黄金版专用参数)
+    pricing_method:   integer, 可选, 计价方式, 0=固定价格, 1=结转加工费, 2=结转工费(黄金版专用参数)
+    in_ext_model:     object, 可选, 唯一码入库扩展信息(黄金版专用参数)
+      other1:         string, 可选, 其它属性1
+      other2:         string, 可选, 其它属性2
+      other3:         string, 可选, 其它属性3
+      other_weight1:  number, 可选, 其它重量1
+      other_weight2:  number, 可选, 其它重量2
+      other_weight3:  number, 可选, 其它重量3
+      other_costPrice1: number, 可选, 其它成本1
+      other_costPrice2: number, 可选, 其它成本2
+      other_costPrice3: number, 可选, 其它成本3
+      other_processing_charges1: number, 可选, 其它加工费1
+      other_processing_charges2: number, 可选, 其它加工费2
+      other_processing_charges3: number, 可选, 其它加工费3
+    price:           string, 可选, 单价
+    batch_id:         string, 可选, 批次号, 系统中相关业务项需配置
+    produced_date:    string, 可选, 生产日期, 系统中相关业务项需配置
+    expiration_date:  string, 可选, 有效期至, 系统中相关业务项需配置
+    remark:           string, 可选, 备注
+出参:
+参数接口   类型       示例值   说明
+code       string             编码
+msg        string             消息
+request_id string             请求ID
+data       array              业务返回结果
+  -         object
+    msg        string           返回信息
+    is_success string           是否执行成功
+    external_id string          外部单号
+    io_id      number           采购入库单号
+
+## API: /open/jushuitan/purchasein/cancel
+描述: 采购入库取消
+入参:
+io_ids: 	array, 	可选, 入库单号列表, 与线上单号不能同时为空, 两者都存在时取io_ids, 最多20个
+  - 		number, 可选, 入库单号
+so_ids: 	array, 	可选, 线上单号列表, 与入库单号不能同时为空, 两者都存在时取io_ids, 最多20个
+  - 		string, 可选, 线上单号
+出参:
+参数接口  类型       示例值   说明
+code       string             返回码, 0表示成功
+issuccess  string             是否执行成功
+msg        string             执行信息
+
+## API: /open/webapi/wmsapi/skusn/batchadd/simple
+描述: 批量录入唯一码
+入参:
+sku_sn_list:    array, 必填, 最大500条
+  - 		    object, 可选
+    sku_id: 	string, 必填, 示例值:XWY-1, 商品编码
+    sn: 	    string, 必填, 示例值:XWY-2001111, 唯一码/序列号
+    status: 	number, 可选, 唯一码状态, 0=待入库, 1=已入库
+
+出参:
+参数接口  		类型       		示例值   	说明
+code       		number             状态码
+data       		boolean            执行结果
+msg        		null               	提示信息
+request_id 	    null               	请求ID
+
+## API: /open/webapi/wmsapi/packsn/batchadd
+描述: 批量录入箱唯一码
+入参:
+pack_sn_list: 	        array, 必填
+  - 			        object, 可选
+    sku_id: 	        string, 必填, 示例值:XWY-1, 商品编码
+    sn: 		        string, 必填, 示例值:XWY-100111, 唯一码/序列号
+    pack_sku_sn_list: 	array, 必填, 箱唯一码关联的普通唯一码列表
+      - 		        string, 可选, 示例值:"XX-2111","XX-2121", 唯一码号
+    status: 		    number, 可选, 状态: 1=待入库, 2=入库, 3=出库; 其它值: 待入库(不传默认是查询待入库单据)
+出参:
+参数接口   		类型       		示例值   		说明
+code       		number             状态码
+data       		boolean            执行结果
+msg        		null               	提示信息
+request_id 	    null               	请求ID
+
+
+## API: /open/webapi/wmsapi/purchasein/purchaseinquery
+描述: 采购入库查询
+入参:
+page_index:     integer, 可选, 示例值:1, 第几页, 从1开始
+page_size:      integer, 可选, 示例值:30, 默认30, 最大不超过50
+modified_begin: string, 可选, 示例值:2024-3-1, 修改起始时间; 起始时间和结束时间必须同时存在, 时间间隔不能超过七天, 与采购单号不能同时为空
+modified_end:   string, 可选, 示例值:2024-5-16, 修改结束时间; 起始时间和结束时间必须同时存在, 时间间隔不能超过七天, 与采购单号不能同时为空
+po_ids:         array, 可选, 采购单号, 与修改时间不能同时为空, 采购单号最大不能超过30条
+  - 		    integer, 可选, 采购单ID
+io_ids:         array, 可选, 入库单号, 与修改时间不能同时为空, 采购入库单号最大不能超过30条
+  - 		    integer, 可选, 入库单ID
+statuss:        array, 可选, 单据状态; 不填写默认查询已入库状态(WaitConfirm待入库,Confirmed已入库,Cancelled取消, Delete作废, Archive结算, OuterConfirming外部确认中)
+  - 		    string, 可选, 状态值
+so_ids:         array, 可选, 线上单号, 与修改时间不能同时为空
+  - 		    string, 可选, 线上单号
+start_ts:       integer, 可选, 时间戳, sql server中的行版本号, 该字段查询防止分页过程中漏单, 如果使用时间戳查询只需要跟分页条件共用, 其它条件都不传
+is_get_total:   boolean, 可选, 是否查询总条数, 默认false; 如果使用start_ts查询, 该值传false否则影响查询效率
+date_type:      integer, 可选, 0=修改时间, modified; 2=入库时间io_date, 未传入时默认为0
+seller_ids:     array, 可选, 供应商编号(需要和modifiedBegin, modifiedEnd一起查询)
+  - 		    number, 可选, 供应商ID
+owner_co_id:    integer, 可选, 货主编码(三方商家不传货主默认查询自身数据, 若查询所有货主需传值:2147483647)
+wms_co_id:      integer, 可选, 分仓编码
+
+出参:
+参数接口                类型       示例值   说明
+msg                 string             返回信息
+code                number             状态码
+data                object
+  datas             array
+    po_id           number            采购单号
+    io_date         string            入库日期
+    remark          string            备注
+    warehouse       string            仓库名称
+    type            string            进仓类型
+    tax_rate        number            税率
+    io_id           number            入库单号
+    labels          string            标签
+    archived        string            财务审核日期
+    merge_so_id     string            预约单号
+    items           array
+      io_i_id       integer           入库子单号
+      sku_id        string            商品编码
+      i_id          string            款式编码
+      unit          string            单位
+      name          string            商品名称
+      qty           number            入库数量
+      io_id         integer           入库单号
+      cost_price    number            单价
+      cost_amount   number            金额
+      remark        string            商品明细备注
+      batch_no      string            批次号, 需开启相关业务配置
+      tax_rate      integer           税率
+      properties_value string          颜色规格
+      wms_co_id     number            分仓编号
+      wh_id         string            仓库编号; 主仓=1, 销退仓=2, 进货仓=3, 次品仓=4, 自定义1仓=6, 自定义2仓=7, 自定义3仓=8
+      so_id         string            线上单号
+      modified      string            修改时间
+      sns           array
+        sku_id      string            商品编码
+        sn          string            唯一码
+      batchs        array
+        batch_no    string            批次号
+        sku_id      number            商品编码
+        qty         string            数量
+        product_date string            批次日期
+        supplier_id integer           供应商编号
+        supplier_name string           供应商名称
+        expiration_date string          有效期至
+      f_status      string            财审状态, WaitConfirm=待审核,Confirmed=已审核
+      status        string            状态, WaitConfirm待入库,Confirmed已入库,Cancelled取消, Archive归档, OuterConfirming外部确认中
+      out_io_id     string            外部单号
+      ts           string            数据库行版本号
+      lock_wh_id    number            虚拟仓编码
+      extend_remark string            备注2
+      l_id         string            物流单号
+      logistics_company string          物流公司
+    page_index     number            第几页
+    has_next       boolean           是否有下一页
+    data_count     number            总条数
+    page_count     number            总页数
+    page_size      number            每页多少条
+
+## API: /open/webapi/wmsapi/producedbatch/createproducedbatch
+描述: 生产批次管理创建
+入参:
+items:              array, 必填
+  - 			    object, 可选
+    sku_id:         string, 必填, 示例值:A-6, 商品编码
+    batch_id:       string, 必填, 示例值:20241226, 生产批次号
+    produced_date: string, 必填, 示例值:2024-12-26, 生产日期
+    expiration_date: string, 必填, 示例值:2024-12-28, 有效期至
+    supplier_id:    string, 可选, 供应商编码
+    udi:            string, 可选, UDI
+    remark:         string, 可选, 备注
+    is_enable:      boolean, 可选, 是否启用
+wms_co_id: number, 可选, 仓储方ID
+出参:
+参数接口   类型       示例值   说明
+code       number             状态码
+data       boolean            执行结果
+msg        null               提示信息
+request_id null               请求ID

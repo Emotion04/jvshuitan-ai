@@ -1,0 +1,143 @@
+## API: /open/express/register/upload
+描述: 批量快递登记
+入参:
+请求列表:    array, 可选, 多个快递登记对象的集合
+  l_id:      string, 必填, 示例值: YT2189920445563, 快递单号
+  l_name:    string, 必填, 示例值: 圆通快递, 快递公司(需要填写快递单号对应的快递公司名称)
+  warehouseRemark: string, 可选, 示例值: 做测试使用, 仓库备注
+  creator:   number, 可选, 快递登记的登记创建人; 需给用户id而非名称, 若该id在「ERP-用户及权限」内不存在, 则无创建人信息
+  weight:    number, 可选, 快递登记收货重量: 最多四位小数, 超过四位四舍五入
+出参:
+参数接口         参数类型   示例值       说明
+                 object
+code             integer    0            错误码
+msg              string     执行成功      错误描述
+data             object
+
+## API: /open/orders/weight/send/upload
+描述: 称重并发发货/快递分拣
+入参:
+请求列表: array, 可选, 包含多个称重发货对象
+  l_id:        string, 必填, 示例值: YZ12312461331, 快递单号
+  weight:      number, 必填, 示例值: 1.3, 重量, kg, 传0保存0重量, 传-1出库单重量为null, 需要传空重量的联系我们开关
+  type:        integer, 可选, 示例值: 5, 默认值为1, 0验货后称重1验货后称重并发货2无须验货称重3无须验货称重并发货4发货后称重5:自动判断称重并发货
+  is_un_lid:   boolean, 可选, 示例值: false, 是否是国际运单号: 默认为false国内快递
+  f_volume:    number, 可选, 示例值: 0.2, 体积 (单位: 立方米)
+  channel:     string, 可选, 备注称重源, 显示在订单操作日志中
+
+出参:
+参数接口         参数类型   示例值       说明
+                 object
+code             integer    0            错误码
+msg              string     执行成功      错误描述
+data             object
+  datas          array
+                 object
+    weight       number     0.0          预估重量
+    volume       number                  预估体积
+    lc_id        string     STO          快递公司编码
+    l_id         string     1123456      快递单号
+    logistics_company number 申通E物流    物流公司
+    receiver_state string   上海市       省
+    receiver_city string    上海市       市
+    receiver_district string 普陀区       区
+    cb_lc_id     string                  国际物流编码
+    cb_l_id      string                  国际运单号
+    cb_logistics_company string          国际物流渠道
+
+## API: /open/logistic/query
+描述: 发货信息查询
+
+入参:
+shop_id:        integer, 可选, 示例值: 10191811, 店铺编号
+page_index:     integer, 可选, 示例值: 1, 第几页, 从1开始
+page_size:      integer, 可选, 示例值: 30, 默认30, 最大不超过50
+modified_begin: string, 可选, 示例值: 2021-12-02 15:55:06, 修改起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天
+modified_end:   string, 可选, 示例值: 2021-12-09 15:55:06, 修改起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天
+date_type:      integer, 可选, 日期类型, 默认发货时间, 0=修改时间, 1=制单日期, 2=订单日期, 3=发货时间
+so_ids:         array, 可选, 平台订单编号, 最多20(如果通过线上单号查询除时间条件外不受其它查询条件限制)
+  - so_id:      string, 可选
+
+出参:
+参数接口         参数类型   示例值               说明
+                 object
+code             integer    0                    错误码
+msg              string     执行成功              错误描述
+data             object
+  page_size      integer    2                    每页多少条
+  page_index     integer    1                    第几页
+  data_count     integer    2                    总条数
+  page_count     integer    1                    总页数
+  has_next       boolean    false                是否有下一页
+  orders         array
+                 object
+    o_id         integer    3000086              ERP订单号-唯一
+    shop_id      integer    14588                店铺编号
+    so_id        string     8-m2                 订单号, 最长不超过50-唯一
+    as_id        number                          补发/换货订单对应的售后单号
+    send_date    string     2019-12-16 18:18:34  发货时间
+    freight      number     8.0                  运费
+    weight       number                          重量
+    wms_co_id    number                          发货仓库编码(0表示主仓发货)
+    lc_id        string     April                快递公司代码
+    l_id         string     765433222222         快递单号
+    logistics_company string 申通快递              快递公司
+    items        array
+                 object
+      sku_id     string     s111001              商家SKU, 对应库存管理的SKU
+      qty        integer    1                    购买数量
+      outer_oi_id string    1216001              子订单号
+      raw_so_id  string     8-m1                 原始平台订单号, 可以为空, 最长不超过50
+      o_id       integer    3000086              内部单号
+      refund_status string                       商品退款状态
+      cls_type   string     chinn                 商品类型
+
+## API: /open/webapi/aftersaleapi/getasexpress
+描述: 快递登记查询
+入参:
+l_ids:           array, 可选, 快递单号列表
+  - l_id:        string, 可选, 示例值: 342323232433, 快递单号
+logistics_companys: array, 可选, 快递公司列表
+  - logistics_company: string, 可选, 快递公司名称
+is_archive:      boolean, 可选, 是否查询归档库
+begin_time:      string, 可选, 登记开始时间
+end_time:        string, 可选, 登记结束时间
+begin_timestamp: number, 可选, 开始时间戳
+page_index:      number, 必填, 示例值: 1, 当前页 (大于等于1)
+page_size:       number, 必填, 示例值: 100, 每页大小 (100, 200, 500)
+enabled:         boolean, 可选, 示例值: true, 是否启用
+出参:
+参数接口           参数类型   示例值       说明
+                   object
+page               object
+  current_page     number                  当前页
+  page_size        number                  每页条数
+  count            number                  总条数
+  pages            number                  总页数
+index              number
+code               number
+act                number
+data               object
+  as_express_list  array
+                   object
+    l_id           string                  快递单号
+    logistics_company string              快递公司
+    total_qty      number                  商品件数
+    warehouse_receipt number               仓库实收
+    creator_name   string                  登记人
+    created        string                  登记时间
+    enabled        boolean                 单据状态 (生效: true, 作废: false)
+    warehouse_remark string                仓库备注
+    remark         string                  退货说明
+    labels         string                  标签/参标签, 逗号分隔
+    wms_co_name    string                  仓储方
+    receipt_date   string                  收货时间, 可为空
+    timestamp      number                  Timestamp
+current_page       number                  当前处于第几页
+page_size          number                  一页几条数据
+count              number                  数据总条数
+pages              number                  总页数
+msg                null
+msg_type           string
+request_id         null
+cookie             null

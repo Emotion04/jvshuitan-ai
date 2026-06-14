@@ -1,0 +1,4343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>聚水潭API智能助手</title>
+  <style>
+    :root {
+      --bg: #e8edf5;
+      --panel: rgba(255, 255, 255, 0.28);
+      --panel-strong: rgba(255, 255, 255, 0.48);
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-2: #0891b2;
+      --aqua: #14b8a6;
+      --amber: #f59e0b;
+      --shadow: 0 18px 60px rgba(15, 23, 42, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 16% 16%, rgba(255, 255, 255, 0.34), transparent 32%),
+        radial-gradient(circle at 82% 18%, rgba(20, 184, 166, 0.14), transparent 28%),
+        radial-gradient(circle at 52% 86%, rgba(245, 158, 11, 0.10), transparent 34%),
+        linear-gradient(155deg, #dbeafe 0%, #d9f2ee 34%, #e8eef3 68%, #d5e4ef 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .cursor-halo {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 0;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(20, 184, 166, 0.45) 22%, rgba(37, 99, 235, 0.28) 48%, transparent 72%);
+      filter: blur(6px) saturate(155%);
+      box-shadow: 0 0 56px rgba(20, 184, 166, 0.28), 0 0 100px rgba(37, 99, 235, 0.12);
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale(0.74);
+      transition: opacity 0.18s ease, transform 0.2s ease, filter 0.2s ease;
+      mix-blend-mode: screen;
+    }
+    .cursor-halo.is-visible {
+      opacity: 0.96;
+      transform: translate3d(-50%, -50%, 0) scale(1);
+    }
+    .cursor-halo.is-hovering {
+      filter: blur(8px) saturate(170%);
+      opacity: 1;
+      transform: translate3d(-50%, -50%, 0) scale(1.22);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(20, 184, 166, 0.52) 24%, rgba(8, 145, 178, 0.30) 50%, transparent 76%);
+      box-shadow: 0 0 72px rgba(20, 184, 166, 0.36), 0 0 130px rgba(37, 99, 235, 0.16);
+    }
+    .bg-orbs {
+      position: fixed;
+      inset: -10%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      isolation: isolate;
+    }
+    .bg-orb {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background-color: rgba(79, 124, 255, 0.55);
+      filter: blur(56px);
+      opacity: 0.78;
+      mix-blend-mode: screen;
+      will-change: transform, left, top, width, height, opacity, background-color, box-shadow;
+      transition:
+        left 4.8s ease,
+        top 4.8s ease,
+        width 4.8s ease,
+        height 4.8s ease,
+        transform 4.8s ease,
+        opacity 3.8s ease,
+        background-color 3.8s ease,
+        box-shadow 3.8s ease;
+      box-shadow: 0 0 120px rgba(79, 124, 255, 0.38);
+      animation: orbPulse 8s ease-in-out infinite;
+    }
+    .bg-orb:nth-child(2n) {
+      animation-duration: 9.5s;
+    }
+    .bg-orb:nth-child(3n) {
+      animation-duration: 10.5s;
+    }
+    @keyframes orbPulse {
+      0%, 100% { filter: blur(52px) saturate(118%); }
+      50% { filter: blur(68px) saturate(145%); }
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 32px;
+      position: relative;
+      z-index: 1;
+    }
+    .header {
+      background: rgba(255, 255, 255, 0.40);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: var(--text);
+      border-radius: 24px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
+    }
+    .header:hover {
+      background: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 20px 56px rgba(79, 124, 255, 0.15);
+      transform: translateY(-2px);
+      border-color: rgba(79, 150, 255, 0.30);
+    }
+    .header::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -40px auto;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.16), transparent 65%);
+      animation: floatGlow 6s ease-in-out infinite;
+    }
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .header p {
+      margin: 0;
+      max-width: 820px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+    .header-lead {
+      font-weight: 650;
+      color: rgba(30, 41, 59, 0.92);
+      margin-bottom: 6px;
+    }
+    .header-sub {
+      margin-top: 0;
+    }
+    .panel {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border-radius: 24px;
+      box-shadow: 0 16px 46px rgba(15, 23, 42, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      transition: box-shadow 0.4s ease;
+    }
+    .panel:hover {
+      box-shadow: 0 20px 56px rgba(79, 124, 255, 0.14);
+      border-color: rgba(79, 150, 255, 0.20);
+    }
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(255, 255, 255, 0.12);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .panel-title {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 2px;
+    }
+    .panel-title-main {
+      line-height: 1.25;
+    }
+    .panel-sub {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .chat-list {
+      height: 72vh;
+      overflow-y: auto;
+      padding: 22px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.07)),
+        radial-gradient(circle at 78% 84%, rgba(20, 184, 166, 0.15), transparent 34%),
+        radial-gradient(circle at 18% 76%, rgba(245, 158, 11, 0.08), transparent 28%),
+        rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .message {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.25s ease;
+    }
+    .message.user {
+      justify-content: flex-end;
+      padding-bottom: 36px;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f7cff, #0ea5e9);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 0 0 4px rgba(79, 124, 255, 0.10), 0 8px 24px rgba(79, 124, 255, 0.18);
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0;
+    }
+    .avatar::after {
+      content: "";
+      position: absolute;
+      inset: -40% auto auto -40%;
+      width: 70%;
+      height: 200%;
+      background: rgba(255,255,255,0.22);
+      border-radius: 50%;
+      transform: rotate(20deg);
+      animation: shimmer 4s ease-in-out infinite;
+    }
+    .message.user .avatar {
+      order: 2;
+      background: linear-gradient(135deg, #334155, #1e293b);
+      box-shadow: 0 0 0 4px rgba(51, 65, 85, 0.08), 0 8px 24px rgba(30, 41, 59, 0.14);
+    }
+    .bubble {
+      width: fit-content;
+      max-width: min(920px, 88%);
+      padding: 14px 16px;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      white-space: pre-wrap;
+      word-break: break-word;
+      position: relative;
+    }
+    .message.user .bubble {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(8, 145, 178, 0.28));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: rgba(248, 250, 252, 0.96);
+      border-bottom-right-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.34);
+      width: clamp(160px, fit-content, min(660px, 66%));
+      max-width: min(660px, 66%);
+      min-height: 32px;
+      padding: 5px 13px;
+      display: flex;
+      align-items: center;
+      transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.25s ease;
+      overflow: visible;
+    }
+    .message.user .bubble:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.42), rgba(8, 145, 178, 0.34));
+      box-shadow: 0 14px 36px rgba(37, 99, 235, 0.18);
+    }
+    .message.user .role {
+      display: none;
+    }
+    .msg-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 0;
+      position: absolute;
+      right: 8px;
+      bottom: -30px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-2px);
+      transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s linear 0.28s;
+    }
+    .message.user:hover .msg-actions,
+    .message.user .msg-actions:hover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition-delay: 0s;
+    }
+    .message.user .message-body {
+      width: 100%;
+      line-height: 1.45;
+    }
+    .user-message-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .user-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .msg-action-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.1)),
+        radial-gradient(circle at 18% 12%, rgba(125, 211, 252, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(34, 211, 238, 0.12), transparent 38%);
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+      line-height: 1.4;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 10px 24px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(96, 165, 250, 0.08);
+      backdrop-filter: blur(14px) saturate(138%);
+      -webkit-backdrop-filter: blur(14px) saturate(138%);
+    }
+    .msg-action-btn[data-action="copy-msg"] {
+      color: #000;
+      border-color: rgba(71, 85, 105, 0.24);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(255,255,255,0.14)),
+        radial-gradient(circle at 15% 15%, rgba(125, 211, 252, 0.18), transparent 40%);
+    }
+    .msg-action-btn[data-action="delete-msg"] {
+      color: #000;
+      border-color: rgba(239, 68, 68, 0.28);
+      background: linear-gradient(135deg, rgba(255, 244, 244, 0.34), rgba(255, 230, 230, 0.18));
+    }
+    .msg-action-btn:hover {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.38), rgba(255,255,255,0.16)),
+        radial-gradient(circle at 18% 12%, rgba(125, 211, 252, 0.28), transparent 44%),
+        radial-gradient(circle at 86% 78%, rgba(34, 211, 238, 0.18), transparent 40%);
+      border-color: rgba(186, 230, 253, 0.5);
+      color: #0f172a;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.44), 0 14px 28px rgba(15, 23, 42, 0.14), 0 0 24px rgba(56, 189, 248, 0.14);
+      transform: translateY(-1px);
+    }
+    .msg-action-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 7px 14px rgba(15, 23, 42, 0.14);
+    }
+    .msg-action-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14), 0 12px 24px rgba(15, 23, 42, 0.18);
+    }
+    .message.assistant .bubble {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: var(--text);
+      border-bottom-left-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      width: min(760px, calc(100% - 50px));
+      max-width: calc(100% - 50px);
+      min-width: 0;
+      min-height: 34px;
+      padding: 7px 11px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+    .message.assistant .bubble:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(8, 145, 178, 0.26);
+      box-shadow: 0 20px 50px rgba(8, 145, 178, 0.14);
+      transform: translateY(-2px);
+    }
+    .role {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #64748b;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .role::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.18);
+    }
+    .message.user .role {
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .message.user .role::before {
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+    }
+    .assistant-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .message.assistant .role {
+      display: none;
+    }
+    .message.assistant .message-body {
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+      line-height: 1.42;
+    }
+    .assistant-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 0;
+    }
+    .single-card {
+      display: grid;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 30px rgba(15, 23, 42, 0.07);
+    }
+    .progress-track {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      overflow-x: auto;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .progress-track:hover {
+      background: rgba(255, 255, 255, 0.20);
+      box-shadow: 0 4px 20px rgba(79, 124, 255, 0.12);
+      border-color: rgba(79, 150, 255, 0.25);
+    }
+    .prog-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      background: rgba(255,255,255,0.48);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+    .prog-step.done {
+      color: #0f766e;
+      background: rgba(204, 251, 241, 0.46);
+      border-color: rgba(20, 184, 166, 0.24);
+    }
+    .prog-step.active {
+      color: #1d4ed8;
+      background: rgba(219, 234, 254, 0.38);
+      border-color: rgba(37, 99, 235, 0.24);
+      animation: progPulse 1.8s ease-in-out infinite;
+    }
+    .prog-step.done,
+    .prog-step.viewing,
+    .prog-step.active {
+      cursor: pointer;
+    }
+    .prog-step.done:hover,
+    .prog-step.viewing:hover {
+      color: #0f766e;
+      background: rgba(204, 251, 241, 0.62);
+      border-color: rgba(20, 184, 166, 0.42);
+    }
+    .prog-step.viewing {
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.58);
+      border-color: rgba(8, 145, 178, 0.36);
+      box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.10);
+    }
+    .step-content {
+      display: none;
+      min-height: 42px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.72;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .step-content.visible {
+      display: block;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .step-content.visible:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(79, 150, 255, 0.30);
+      box-shadow: inset 0 0 0 1px rgba(79, 124, 255, 0.12), 0 8px 24px rgba(79, 124, 255, 0.14);
+    }
+    .step-contents,
+    .step-table {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .step-table {
+      display: none;
+      margin-top: 0;
+    }
+    .step-table.visible {
+      display: block;
+    }
+    .step-content::-webkit-scrollbar {
+      width: 5px;
+    }
+    .step-content::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 3px;
+    }
+    .prog-arrow {
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .prog-arrow.done {
+      color: #86efac;
+    }
+    .streaming-badge {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      opacity: 0.85;
+    }
+    .streaming-badge .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: streamDot 1.2s ease-in-out infinite;
+    }
+    .streaming-badge .dot:nth-child(2) { animation-delay: 0.2s; }
+    .streaming-badge .dot:nth-child(3) { animation-delay: 0.4s; }
+    .streaming-badge[hidden] { display: none; }
+    [data-role="meta-panel"] {
+      padding: 0 12px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .meta-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      padding: 8px 0;
+      user-select: none;
+      transition: color 0.2s ease;
+    }
+    .meta-toggle:hover {
+      color: var(--accent);
+    }
+    .meta-toggle::before {
+      content: "▸";
+      display: inline-block;
+      transition: transform 0.2s ease;
+      font-size: 10px;
+    }
+    .meta-toggle.open::before {
+      transform: rotate(90deg);
+    }
+    .meta-body {
+      display: grid;
+      gap: 10px;
+      padding: 0 0 4px;
+    }
+    .meta-body[hidden] { display: none; }
+    .meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .meta-label-sm {
+      flex: 0 0 auto;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      padding-top: 2px;
+    }
+    .meta-value {
+      color: #334155;
+      font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .meta-pre {
+      margin: 0;
+      max-height: 200px;
+      overflow: auto;
+      padding: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: typingPulse 1s ease-in-out infinite;
+      opacity: 0.35;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    .ghost-btn, .tool-btn {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08)),
+        radial-gradient(circle at 14% 10%, rgba(125, 211, 252, 0.22), transparent 44%),
+        radial-gradient(circle at 88% 88%, rgba(34, 211, 238, 0.12), transparent 40%);
+      backdrop-filter: blur(16px) saturate(142%);
+      -webkit-backdrop-filter: blur(16px) saturate(142%);
+      color: #334155;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 26px rgba(79, 124, 255, 0.08), 0 0 0 1px rgba(96, 165, 250, 0.08);
+      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease, color 0.24s ease;
+    }
+    .ghost-btn::before,
+    .tool-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.42) 48%, transparent 100%);
+      transform: translateX(-120%);
+      transition: transform 0.45s ease;
+      pointer-events: none;
+    }
+    .ghost-btn:hover, .tool-btn:hover {
+      border-color: rgba(186, 230, 253, 0.46);
+      color: var(--accent);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.12)),
+        radial-gradient(circle at 14% 10%, rgba(125, 211, 252, 0.32), transparent 44%),
+        radial-gradient(circle at 86% 84%, rgba(34, 211, 238, 0.18), transparent 42%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 16px 34px rgba(79, 124, 255, 0.12), 0 0 28px rgba(34, 211, 238, 0.12);
+      transform: translateY(-2px) scale(1.01);
+    }
+    .ghost-btn:hover::before,
+    .tool-btn:hover::before {
+      transform: translateX(120%);
+    }
+    .ghost-btn:active,
+    .tool-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(79, 124, 255, 0.12);
+    }
+    .ghost-btn:focus-visible,
+    .tool-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14), 0 14px 30px rgba(79, 124, 255, 0.14);
+    }
+    .ghost-btn {
+      color: #1e3a5f;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(226, 232, 240, 0.08)),
+        radial-gradient(circle at 16% 12%, rgba(147, 197, 253, 0.16), transparent 42%);
+    }
+    .copy-ok {
+      color: #166534;
+      border-color: rgba(34, 197, 94, 0.28);
+      background: rgba(240, 253, 244, 0.95);
+    }
+    .typewriter-output {
+      position: relative;
+    }
+    .typewriter-output.is-typing::after {
+      content: "";
+      display: inline-block;
+      width: 2.5px;
+      height: 1.05em;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      background: var(--accent);
+      border-radius: 1px;
+      opacity: 0;
+      animation: caretPulse 0.85s ease-in-out infinite;
+    }
+    .typewriter-pre.is-typing::after {
+      background: #60a5fa;
+      vertical-align: baseline;
+    }
+    .typewriter-text {
+      white-space: pre-wrap;
+      line-height: 1.9;
+    }
+    .typewriter-pre {
+      margin: 0;
+      min-height: 64px;
+      max-height: 280px;
+      overflow: auto;
+      padding: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.55;
+      border-radius: 12px;
+    }
+    .streaming-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-left: 6px;
+      opacity: 0.9;
+    }
+    .streaming-indicator .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: streamDot 1.2s ease-in-out infinite;
+    }
+    .streaming-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+    .streaming-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+    .result-table {
+      width: max-content;
+      min-width: 100%;
+      max-width: none;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 0;
+      table-layout: auto;
+    }
+    .result-table th, .result-table td {
+      border-bottom: 1px solid rgba(226, 232, 240, 0.76);
+      padding: 12px 16px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+      line-height: 1.65;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .result-table th {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(244, 248, 255, 0.18), rgba(226, 236, 251, 0.10));
+      color: #1e3a5f;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      border-bottom: 2px solid rgba(79, 124, 255, 0.18);
+      white-space: nowrap;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 18px rgba(15, 23, 42, 0.04);
+    }
+    .result-table td {
+      color: #334155;
+      max-width: 320px;
+      word-break: break-word;
+      background: transparent;
+    }
+    .result-table tbody tr:nth-child(even) {
+      background: rgba(248, 250, 255, 0.10);
+    }
+    .result-table tbody tr:nth-child(odd) {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .result-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .result-table tbody tr:hover {
+      background: rgba(79, 124, 255, 0.08);
+    }
+    .result-table td.row-number,
+    .result-table th.row-number {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      width: 46px;
+      min-width: 46px;
+      user-select: none;
+      background: inherit;
+      box-shadow: 1px 0 0 rgba(226, 232, 240, 0.8);
+    }
+    .result-table th.row-number {
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(244, 248, 255, 0.18), rgba(226, 236, 251, 0.10));
+    }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      max-height: min(46vh, 460px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.035), 0 10px 26px rgba(15, 23, 42, 0.06);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.42) rgba(226, 232, 240, 0.46);
+      scrollbar-gutter: stable both-edges;
+    }
+    .table-wrap:hover {
+      border-color: rgba(79, 124, 255, 0.28);
+      box-shadow: 0 14px 30px rgba(79, 124, 255, 0.10);
+    }
+    .table-wrap::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .table-wrap::-webkit-scrollbar-track {
+      background: rgba(226, 232, 240, 0.46);
+      border-radius: 999px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(100, 116, 139, 0.50), rgba(37, 99, 235, 0.34));
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(71, 85, 105, 0.62), rgba(37, 99, 235, 0.48));
+    }
+    .table-card {
+      display: grid;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 10px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.025), rgba(241,245,255,0.015));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+      overflow: hidden;
+    }
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(248,250,255,0.09), rgba(235,243,255,0.05));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.045);
+    }
+    .table-toolbar-left, .table-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .table-toolbar-left {
+      flex: 1 1 460px;
+    }
+    .table-toolbar-right {
+      flex: 0 0 auto;
+      justify-content: flex-end;
+    }
+    .table-search {
+      width: min(240px, 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255,255,255,0.98);
+      border-radius: 10px;
+      padding: 8px 12px 8px 34px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: all 0.2s ease;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2394a3b8' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 10px center;
+    }
+    .table-search:focus {
+      border-color: rgba(79, 124, 255, 0.5);
+      box-shadow: 0 0 0 4px rgba(79, 124, 255, 0.1);
+      width: min(300px, 100%);
+    }
+    .table-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(79, 124, 255, 0.07);
+      border: 1px solid rgba(79, 124, 255, 0.1);
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .table-pill.highlight {
+      background: rgba(79, 124, 255, 0.12);
+      border-color: rgba(79, 124, 255, 0.22);
+      color: #1e3a5f;
+    }
+    .table-shell[hidden] {
+      display: none;
+    }
+    .table-shell {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .summary-note {
+      color: #475569;
+      line-height: 1.8;
+      font-size: 13px;
+      padding: 6px 4px 2px;
+    }
+    .empty-state {
+      padding: 24px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.92));
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+      color: #64748b;
+      font-size: 13px;
+      text-align: center;
+    }
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      padding: 0;
+    }
+    .pagination-meta {
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .pagination-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(247,250,255,0.08), rgba(237,244,255,0.04));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+    }
+    .table-footer-left,
+    .table-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .table-footer-left {
+      flex: 1 1 340px;
+    }
+    .table-footer-right {
+      flex: 1 1 360px;
+      justify-content: flex-end;
+      margin-left: auto;
+    }
+    .table-footer .tool-btn,
+    .table-footer .page-btn,
+    .table-footer .page-size {
+      min-height: 38px;
+    }
+    .table-footer .tool-btn {
+      background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(241,245,255,0.88));
+      box-shadow: 0 6px 18px rgba(79, 124, 255, 0.08);
+    }
+    .table-footer .tool-btn:hover {
+      box-shadow: 0 14px 28px rgba(79, 124, 255, 0.18);
+      transform: translateY(-3px) scale(1.01);
+    }
+    .table-footer .page-btn:hover:not(:disabled),
+    .table-footer .page-size:focus {
+      box-shadow: 0 10px 22px rgba(79, 124, 255, 0.14);
+    }
+    .table-footer-label {
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+    .table-footer-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.78);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .table-action-group,
+    .table-pager-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.46);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .table-action-group {
+      background: linear-gradient(135deg, rgba(255,255,255,0.26), rgba(241,245,255,0.12));
+    }
+    .table-action-column {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: stretch;
+      flex: 1 1 auto;
+      width: 100%;
+      gap: 10px;
+      padding: 10px;
+    }
+    .table-action-column .tool-btn {
+      width: 100%;
+      min-width: 0;
+      min-height: 66px;
+      padding: 10px 12px;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.35;
+      white-space: normal;
+    }
+    .table-pager-group {
+      justify-content: flex-end;
+      background: linear-gradient(135deg, rgba(255,255,255,0.24), rgba(241,245,255,0.1));
+    }
+    .table-footer .tool-btn.tool-primary {
+      border-color: rgba(186, 230, 253, 0.32);
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(14, 165, 233, 0.16)),
+        radial-gradient(circle at 18% 14%, rgba(191, 219, 254, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(34, 211, 238, 0.12), transparent 40%);
+      color: rgba(255, 255, 255, 0.98);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 26px rgba(37, 99, 235, 0.14), 0 0 22px rgba(56, 189, 248, 0.12);
+    }
+    .table-footer .tool-btn.tool-primary:hover {
+      color: #fff;
+      border-color: rgba(191, 219, 254, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 18px 36px rgba(37, 99, 235, 0.18), 0 0 30px rgba(34, 211, 238, 0.16);
+    }
+    .table-footer .tool-btn.tool-secondary {
+      border-color: rgba(153, 246, 228, 0.3);
+      background:
+        linear-gradient(135deg, rgba(20, 184, 166, 0.26), rgba(8, 145, 178, 0.14)),
+        radial-gradient(circle at 18% 14%, rgba(153, 246, 228, 0.18), transparent 40%),
+        radial-gradient(circle at 86% 84%, rgba(34, 211, 238, 0.1), transparent 42%);
+      color: rgba(255, 255, 255, 0.98);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 26px rgba(20, 184, 166, 0.12), 0 0 20px rgba(45, 212, 191, 0.1);
+    }
+    .table-footer .tool-btn.tool-secondary:hover {
+      color: #fff;
+      border-color: rgba(204, 251, 241, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 18px 36px rgba(20, 184, 166, 0.16), 0 0 28px rgba(34, 211, 238, 0.12);
+    }
+    .table-footer .tool-btn.tool-ghost {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
+      color: #334155;
+      box-shadow: none;
+    }
+    .table-footer .tool-btn.tool-ghost:hover {
+      border-style: solid;
+      border-color: rgba(79, 124, 255, 0.40);
+      box-shadow: 0 12px 26px rgba(79, 124, 255, 0.14);
+    }
+    .table-footer .tool-btn:active:not(:disabled),
+    .table-footer .page-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .page-btn {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08)),
+        radial-gradient(circle at 18% 12%, rgba(125, 211, 252, 0.18), transparent 42%);
+      color: #334155;
+      border-radius: 12px;
+      padding: 7px 15px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 8px 20px rgba(79, 124, 255, 0.08), 0 0 0 1px rgba(96, 165, 250, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .page-btn:hover:not(:disabled) {
+      border-color: rgba(186, 230, 253, 0.42);
+      color: var(--accent);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.34), rgba(239,246,255,0.12)),
+        radial-gradient(circle at 18% 12%, rgba(125, 211, 252, 0.24), transparent 44%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 12px 24px rgba(79, 124, 255, 0.12), 0 0 24px rgba(34, 211, 238, 0.1);
+      transform: translateY(-2px);
+    }
+    .page-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .page-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14), 0 10px 22px rgba(79, 124, 255, 0.12);
+    }
+    .table-inline-btn {
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .page-size {
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(255,255,255,0.96);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+    .page-size-custom {
+      width: 96px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(255,255,255,0.96);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .page-size:focus {
+      border-color: rgba(79, 124, 255, 0.4);
+      box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.08);
+    }
+    .page-size-custom:focus {
+      border-color: rgba(79, 124, 255, 0.4);
+      box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.08);
+    }
+    .result-richtext {
+      display: grid;
+      gap: 8px;
+      color: #1e293b;
+      line-height: 1.85;
+      font-size: 14px;
+    }
+    .result-richtext p {
+      margin: 0;
+      padding: 0;
+    }
+    .result-richtext h3, .result-richtext h4 {
+      margin: 6px 0 2px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #1e3a5f;
+    }
+    .result-richtext ul, .result-richtext ol {
+      margin: 0;
+      padding-left: 22px;
+    }
+    .result-richtext li {
+      margin: 3px 0;
+    }
+    .result-richtext pre {
+      margin-top: 2px;
+    }
+    .result-richtext strong {
+      color: #1e3a5f;
+      font-weight: 800;
+    }
+    .result-richtext code {
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+    }
+    .api-choice-list {
+      display: grid;
+      gap: 10px;
+    }
+    .api-choice-card {
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      transition: all 0.2s ease;
+    }
+    .api-choice-card.is-recommended {
+      border-color: rgba(37, 99, 235, 0.32);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12);
+      background: linear-gradient(180deg, rgba(239, 246, 255, 0.96), rgba(255, 255, 255, 0.98));
+    }
+    .api-choice-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1);
+      transform: translateY(-1px);
+    }
+    .api-choice-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .api-choice-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .api-choice-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+    .api-choice-rank {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .api-choice-rank.is-recommended {
+      background: rgba(37, 99, 235, 0.1);
+      color: #1d4ed8;
+    }
+    .api-choice-api {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(37, 99, 235, 0.06);
+      border: 1px solid rgba(37, 99, 235, 0.1);
+      color: #2563eb;
+      font-size: 11px;
+      font-family: monospace;
+    }
+    .api-choice-meta {
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .api-choice-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .api-choice-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .api-choice-details {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(248, 250, 252, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .api-choice-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #334155;
+      text-transform: uppercase;
+    }
+    .api-choice-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .api-choice-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #334155;
+      font-size: 11px;
+    }
+    .api-choice-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .api-choice-tip {
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .mode-suggestion-notice {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(239,246,255,0.94));
+      border: 1px solid rgba(59, 130, 246, 0.18);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.06);
+    }
+    .mode-suggestion-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.10);
+      border: 1px solid rgba(37, 99, 235, 0.16);
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .mode-suggestion-query {
+      color: #0f172a;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .mode-suggestion-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .mode-suggestion-tip {
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .missing-param-list {
+      display: grid;
+      gap: 10px;
+    }
+    .missing-param-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .no-match-notice {
+      display: grid;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(248,250,252,0.94));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+    }
+    .no-match-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.18);
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .no-match-desc {
+      color: #475569;
+      line-height: 1.75;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .missing-param-top {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .missing-param-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      font-family: monospace;
+    }
+    .missing-param-chip {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.14);
+      color: #b45309;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .missing-param-desc {
+      flex: 1;
+      color: #64748b;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .missing-param-tip {
+      margin-top: 2px;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .fade-in {
+      animation: fadeInUp 0.22s ease;
+    }
+    .pulse {
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+    .composer {
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 18px 20px 20px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .composer form {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .composer-main {
+      flex: 1;
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+    .composer-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .composer-mode-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .composer-mode-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .composer-mode-hint {
+      font-size: 12px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06)),
+        radial-gradient(circle at 14% 12%, rgba(125, 211, 252, 0.18), transparent 44%),
+        radial-gradient(circle at 90% 88%, rgba(34, 211, 238, 0.08), transparent 40%);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      backdrop-filter: blur(18px) saturate(146%);
+      -webkit-backdrop-filter: blur(18px) saturate(146%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 12px 28px rgba(15, 23, 42, 0.05), 0 0 26px rgba(56, 189, 248, 0.06);
+    }
+    .mode-btn {
+      border: 1px solid transparent;
+      min-width: 82px;
+      border-radius: 12px;
+      padding: 9px 14px;
+      background: linear-gradient(135deg, rgba(255,255,255,0), rgba(255,255,255,0));
+      color: #475569;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .mode-btn::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 4px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(125, 211, 252, 0.0), rgba(56, 189, 248, 0.9), rgba(34, 211, 238, 0.0));
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+      opacity: 0;
+      transform: scaleX(0.65);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .mode-btn:hover {
+      color: #1e293b;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(248, 250, 252, 0.08)),
+        radial-gradient(circle at 18% 14%, rgba(125, 211, 252, 0.18), transparent 42%);
+      border-color: rgba(186, 230, 253, 0.28);
+      transform: translateY(-1px);
+    }
+    .mode-btn.active {
+      color: #0f172a;
+      background:
+        linear-gradient(135deg, rgba(219, 234, 254, 0.42), rgba(204, 251, 241, 0.24)),
+        radial-gradient(circle at 18% 14%, rgba(125, 211, 252, 0.32), transparent 42%),
+        radial-gradient(circle at 84% 82%, rgba(34, 211, 238, 0.18), transparent 40%);
+      border-color: rgba(186, 230, 253, 0.46);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 12px 24px rgba(37, 99, 235, 0.16), 0 0 22px rgba(56, 189, 248, 0.14), 0 0 0 1px rgba(255,255,255,0.16);
+    }
+    .mode-btn.active::after {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    .mode-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+    }
+    .composer textarea {
+      flex: 1;
+      height: 64px;
+      min-height: 64px;
+      max-height: 180px;
+      resize: vertical;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      padding: 14px 16px;
+      font-size: 15px;
+      box-sizing: border-box;
+      outline: none;
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      box-shadow: inset 0 1px 2px rgba(31, 35, 41, 0.03), 0 10px 26px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease, background 0.25s ease;
+    }
+    .composer textarea:hover {
+      background: rgba(255, 255, 255, 0.46);
+      border-color: rgba(79, 124, 255, 0.40);
+      box-shadow: 0 0 0 4px rgba(79, 124, 255, 0.06);
+    }
+    .composer textarea:focus {
+      border-color: rgba(79, 124, 255, 0.55);
+      box-shadow: 0 0 0 4px rgba(79, 124, 255, 0.12), 0 14px 30px rgba(79, 124, 255, 0.08);
+      transform: translateY(-1px);
+    }
+    .composer > form > button {
+      border: 1px solid rgba(186, 230, 253, 0.3);
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.26), rgba(14, 165, 233, 0.16)),
+        radial-gradient(circle at 20% 14%, rgba(125, 211, 252, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 84%, rgba(34, 211, 238, 0.12), transparent 38%),
+        rgba(255,255,255,0.06);
+      backdrop-filter: blur(18px) saturate(152%);
+      -webkit-backdrop-filter: blur(18px) saturate(152%);
+      color: rgba(255, 255, 255, 0.98);
+      padding: 0 22px;
+      height: auto;
+      min-height: 64px;
+      align-self: stretch;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      min-width: 112px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 16px 34px rgba(37, 99, 235, 0.14), 0 0 28px rgba(56, 189, 248, 0.1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+    }
+    .composer > form > button::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.32) 48%, transparent 100%);
+      transform: translateX(-135%);
+      transition: transform 0.45s ease;
+      pointer-events: none;
+    }
+    .composer > form > button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(186, 230, 253, 0.42);
+      background:
+        linear-gradient(135deg, rgba(29, 78, 216, 0.32), rgba(6, 182, 212, 0.18)),
+        radial-gradient(circle at 20% 14%, rgba(125, 211, 252, 0.3), transparent 42%),
+        radial-gradient(circle at 84% 84%, rgba(34, 211, 238, 0.16), transparent 38%),
+        rgba(255,255,255,0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 22px 42px rgba(37, 99, 235, 0.18), 0 0 34px rgba(34, 211, 238, 0.16);
+      filter: saturate(1.04);
+    }
+    .composer > form > button:hover:not(:disabled)::before {
+      transform: translateX(135%);
+    }
+    .composer > form > button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14), 0 18px 36px rgba(37, 99, 235, 0.28);
+    }
+    .composer > form > button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 20px rgba(37, 99, 235, 0.22);
+    }
+    .composer > form > button:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .composer > form > button.pause {
+      color: #b91c1c;
+      border-color: rgba(239, 68, 68, 0.4);
+      background:
+        linear-gradient(135deg, rgba(254, 242, 242, 0.8), rgba(254, 226, 226, 0.6)),
+        rgba(254, 242, 242, 0.8);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), 0 12px 28px rgba(185, 28, 28, 0.08);
+    }
+    .composer > form > button.pause:hover:not(:disabled) {
+      background:
+        linear-gradient(135deg, rgba(254, 226, 226, 0.9), rgba(254, 202, 202, 0.7)),
+        rgba(254, 226, 226, 0.9);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #991b1b;
+    }
+    pre {
+      margin: 0;
+      min-height: 64px;
+      max-height: 240px;
+      overflow: auto;
+      padding: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.55;
+      border-radius: 12px;
+    }
+    .empty {
+      color: #64748b;
+      font-size: 14px;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes floatGlow {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-12px, -10px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    @keyframes typingPulse {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+    @keyframes shimmer {
+      0%, 35% { transform: translateX(0) rotate(24deg); }
+      70%, 100% { transform: translateX(260%) rotate(24deg); }
+    }
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes caretPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.85); }
+      45%, 55% { opacity: 1; transform: scaleY(1); }
+    }
+    @keyframes streamDot {
+      0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
+      30% { opacity: 1; transform: translateY(-3px); }
+    }
+    @keyframes progPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 124, 255, 0.3); }
+      50% { box-shadow: 0 0 0 6px rgba(79, 124, 255, 0.08); }
+    }
+    @media (max-width: 980px) {
+      .chat-list {
+        height: 55vh;
+      }
+      .assistant-card {
+        width: 100%;
+        max-width: 100%;
+      }
+      .message.assistant .bubble {
+        width: calc(100% - 50px);
+        max-width: calc(100% - 50px);
+      }
+      .page {
+        padding: 16px 12px 24px;
+      }
+      .header {
+        padding: 18px 16px;
+        border-radius: 18px;
+      }
+      .panel {
+        border-radius: 18px;
+      }
+      .chat-list {
+        padding: 16px;
+      }
+      .bubble {
+        max-width: 94%;
+      }
+      .composer form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .composer-mode-bar {
+        align-items: stretch;
+      }
+      .composer-mode-meta {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .mode-switch {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .mode-btn {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .composer button {
+        width: 100%;
+      }
+      .table-toolbar,
+      .pagination,
+      .table-footer {
+        align-items: stretch;
+      }
+      .table-toolbar-left,
+      .table-toolbar-right,
+      .pagination-actions,
+      .table-footer-left,
+      .table-footer-right {
+        width: 100%;
+      }
+      .table-action-group,
+      .table-pager-group {
+        width: 100%;
+      }
+      .table-action-column {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+      .table-action-group .tool-btn,
+      .table-pager-group .page-btn,
+      .table-pager-group .page-size,
+      .table-pager-group .table-footer-badge {
+        flex: 1 1 180px;
+      }
+      .table-search,
+      .page-size {
+        width: 100%;
+      }
+      .result-table td {
+        max-width: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor-halo" class="cursor-halo" aria-hidden="true"></div>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="bg-orb"></span>
+    <span class="bg-orb"></span>
+    <span class="bg-orb"></span>
+    <span class="bg-orb"></span>
+    <span class="bg-orb"></span>
+    <span class="bg-orb"></span>
+  </div>
+  <div class="page">
+    <section class="header pulse">
+      <h1>聚水潭 API 智能助手</h1>
+      <p class="header-lead">你可以直接像聊天一样提问，我会先理解你的意思，再决定是正常回复，还是帮你调用聚水潭 API。</p>
+      <p class="header-sub">支持闲聊、意图识别、参数补充、结果追问和结构化数据展示。</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-title-main">对话窗口</div>
+          <div class="panel-sub">单轮回复会按过程逐步流式展开</div>
+        </div>
+        <button type="button" id="clear-btn" class="ghost-btn" title="清除对话记录">清除对话</button>
+      </div>
+      <div id="chat-list" class="chat-list">
+        <div class="message assistant">
+          <div class="avatar">AI</div>
+          <div class="bubble">
+            <div class="role">助手</div>
+            <div class="message-body">你好，我可以陪你正常聊天，也可以帮你理解需求后去调用聚水潭 API。你可以试试这些问法：<br><br>· 你能帮我做什么<br>· 查询所有店铺<br>· 查第1页店铺，每页10条<br>· 刚才结果里第一个是什么</div>
+          </div>
+        </div>
+      </div>
+      <div class="composer">
+        <form id="chat-form">
+          <div class="composer-main">
+            <div class="composer-mode-bar">
+              <div class="composer-mode-meta">
+                <span class="composer-mode-label">对话模式</span>
+                <span id="chat-mode-hint" class="composer-mode-hint">自动判断是否调用 API</span>
+              </div>
+              <div class="mode-switch" role="tablist" aria-label="对话模式切换">
+                <button type="button" class="mode-btn active" data-chat-mode="auto" aria-pressed="true">自动</button>
+                <button type="button" class="mode-btn" data-chat-mode="api" aria-pressed="false">API调用</button>
+                <button type="button" class="mode-btn" data-chat-mode="chat" aria-pressed="false">正常聊天</button>
+              </div>
+            </div>
+            <textarea id="chat-input" placeholder="输入你的问题，按 Enter 发送，Shift+Enter 换行"></textarea>
+          </div>
+          <button id="send-btn" type="submit">发送</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const chatList = document.getElementById("chat-list");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("send-btn");
+    const chatModeHint = document.getElementById("chat-mode-hint");
+    const chatModeButtons = Array.from(document.querySelectorAll("[data-chat-mode]"));
+    const bgOrbs = Array.from(document.querySelectorAll(".bg-orb"));
+    const cursorHalo = document.getElementById("cursor-halo");
+    const STORAGE_KEY = "jst-chat-history-v2";
+    const SESSION_KEY = "jst-chat-session-v1";
+    const MODE_KEY = "jst-chat-mode-v1";
+    const copyStore = new Map();
+    const tableStore = new Map();
+    let copySeq = 0;
+    let tableSeq = 0;
+    let currentAbortController = null;
+    let currentRequestId = null;
+    let currentStopHandled = false;
+    let activeChatMode = "auto";
+
+    let scrollRafId = null;
+    let saveTimer = null;
+    function isNearBottom(el) {
+      return el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    }
+    function scrollChatToBottom(force = false) {
+      if (scrollRafId) return;
+      scrollRafId = requestAnimationFrame(() => {
+        scrollRafId = null;
+        if (force || isNearBottom(chatList)) {
+          chatList.scrollTop = chatList.scrollHeight;
+        }
+      });
+    }
+
+    function escapeHtml(text) {
+      return (text || "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function decodeHtml(text) {
+      const textarea = document.createElement("textarea");
+      textarea.innerHTML = text || "";
+      return textarea.value || "";
+    }
+
+    function stripMarkdownFence(text) {
+      const raw = (text || "").trim();
+      if (!raw.startsWith("```")) {
+        return raw;
+      }
+      const lines = raw.split("\n");
+      if (lines.length && lines[0].trim().startsWith("```")) {
+        lines.shift();
+      }
+      if (lines.length && lines[lines.length - 1].trim() === "```") {
+        lines.pop();
+      }
+      return lines.join("\n").trim();
+    }
+
+    function registerCopyPayload(text) {
+      const id = `copy-${buildRequestId()}-${++copySeq}`;
+      copyStore.set(id, text || "");
+      return id;
+    }
+
+    function registerTableWidget(config) {
+      const id = `table-${buildRequestId()}-${++tableSeq}`;
+      const initialPageSize = Number(config && config.pageSize) > 0
+        ? Math.floor(Number(config.pageSize))
+        : 10;
+      tableStore.set(id, {
+        ...config,
+        query: "",
+        queryDraft: "",
+        page: 1,
+        pageSize: initialPageSize,
+        pageSizeDraft: initialPageSize,
+        pageSizeCustomDraft: [10, 20, 50].includes(initialPageSize) ? "" : String(initialPageSize),
+        collapsed: false
+      });
+      return id;
+    }
+
+    function createMessage(role, html, options = {}) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `message ${role}`;
+      const avatar = role === "user" ? "你" : "AI";
+      const modeBadgeHtml = role === "user" && options.modeLabel
+        ? `<div class="user-message-meta"><span class="user-mode-badge">${escapeHtml(options.modeLabel)}</span></div>`
+        : "";
+      const actionsHtml = role === "user"
+        ? `<div class="msg-actions">
+            <button type="button" class="msg-action-btn" data-action="copy-msg">复制</button>
+            <button type="button" class="msg-action-btn" data-action="delete-msg">删除</button>
+          </div>`
+        : "";
+      wrapper.innerHTML = `
+        <div class="avatar">${avatar}</div>
+        <div class="bubble ${role === "assistant" ? "assistant-card" : ""}">
+          <div class="role">${role === "user" ? "你" : "助手"}</div>
+          <div class="message-body">${modeBadgeHtml}${html}</div>
+          ${actionsHtml}
+        </div>
+      `;
+      // Store original text for copy
+      if (role === "user") {
+        wrapper.querySelector(".bubble").dataset.originalText = html;
+      }
+      chatList.appendChild(wrapper);
+      scrollChatToBottom(true);
+      return wrapper.querySelector(".message-body");
+    }
+
+    function saveHistory() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saveTimer = null;
+        localStorage.setItem(STORAGE_KEY, chatList.innerHTML);
+      }, 500);
+    }
+
+    function randomBetween(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randomFrom(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function getChatModeLabel(mode) {
+      const normalized = normalizeChatMode(mode);
+      if (normalized === "api") {
+        return "API调用";
+      }
+      if (normalized === "chat") {
+        return "正常聊天";
+      }
+      return "自动";
+    }
+
+    function normalizeChatMode(mode) {
+      const normalized = String(mode || "auto").trim().toLowerCase();
+      return ["auto", "api", "chat"].includes(normalized) ? normalized : "auto";
+    }
+
+    function getChatModeHint(mode) {
+      if (mode === "api") {
+        return "强制走接口匹配与调用流程";
+      }
+      if (mode === "chat") {
+        return "强制按聊天方式回复，不触发 API";
+      }
+      return "自动判断是否调用 API";
+    }
+
+    function setChatMode(mode, persist = true) {
+      activeChatMode = normalizeChatMode(mode);
+      chatModeButtons.forEach((button) => {
+        const isActive = button.dataset.chatMode === activeChatMode;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", isActive ? "true" : "false");
+      });
+      if (chatModeHint) {
+        chatModeHint.textContent = getChatModeHint(activeChatMode);
+      }
+      if (persist) {
+        localStorage.setItem(MODE_KEY, activeChatMode);
+      }
+    }
+
+    function updateBackgroundOrbs() {
+      if (!bgOrbs.length) return;
+      const palette = [
+        [37, 99, 235],
+        [8, 145, 178],
+        [20, 184, 166],
+        [34, 197, 94],
+        [245, 158, 11],
+        [100, 116, 139]
+      ];
+      const blendModes = ["screen", "lighten", "plus-lighter"];
+
+      bgOrbs.forEach((orb) => {
+        const [r, g, b] = randomFrom(palette);
+        const size = randomBetween(220, 560);
+        const glow = randomBetween(90, 240);
+        const blur = randomBetween(42, 78);
+        const duration = (randomBetween(5200, 11800) / 1000).toFixed(1);
+        orb.style.width = `${size}px`;
+        orb.style.height = `${size}px`;
+        orb.style.left = `${randomBetween(-12, 88)}%`;
+        orb.style.top = `${randomBetween(-14, 84)}%`;
+        orb.style.opacity = (0.34 + Math.random() * 0.36).toFixed(2);
+        orb.style.filter = `blur(${blur}px) saturate(${randomBetween(108, 156)}%)`;
+        orb.style.mixBlendMode = randomFrom(blendModes);
+        orb.style.animationDuration = `${duration}s`;
+        orb.style.transform = `translate3d(${randomBetween(-130, 130)}px, ${randomBetween(-120, 120)}px, 0) rotate(${randomBetween(-28, 28)}deg) scale(${(0.68 + Math.random() * 0.76).toFixed(2)})`;
+        orb.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${(0.22 + Math.random() * 0.22).toFixed(2)})`;
+        orb.style.boxShadow = `0 0 ${glow}px rgba(${r}, ${g}, ${b}, ${(0.16 + Math.random() * 0.18).toFixed(2)})`;
+      });
+    }
+
+    function restoreHistory() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        chatList.innerHTML = saved;
+        scrollChatToBottom(true);
+        requestAnimationFrame(() => scrollChatToBottom(true));
+        window.setTimeout(() => scrollChatToBottom(true), 120);
+      }
+    }
+
+    function buildAssistantSkeleton() {
+      return `
+        <div class="single-card" data-current-step="0" data-view-step="">
+          <div class="progress-track">
+            <span class="prog-step active" data-step="1">AI 思考</span>
+            <span class="prog-arrow" data-arrow="1">→</span>
+            <span class="prog-step" data-step="2">API 调用</span>
+            <span class="prog-arrow" data-arrow="2">→</span>
+            <span class="prog-step" data-step="3">结果</span>
+            <span class="streaming-badge" data-role="streaming-badge">输出中<span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+          </div>
+          <div class="step-contents">
+            <div class="step-content typewriter-output typewriter-text visible" data-step-content="1"></div>
+            <div class="step-content typewriter-output typewriter-text" data-step-content="2"></div>
+            <div class="step-content typewriter-output typewriter-text" data-step-content="3"></div>
+            <div class="step-table" data-step-table="3" data-role="table-host"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    const CHAT_ROUTE_TYPES = new Set(["general_chat", "context_chat", "recent_result_followup"]);
+
+    function getWorkflowConfig(routeType = "api_query") {
+      const normalChatConfig = {
+        labels: { 1: "理解问题", 2: "助手回复", 3: "完成" },
+        defaults: {
+          1: "我先理解一下你这句话想表达什么...",
+          2: "我先直接回答你的问题。",
+          3: "已经整理好回复内容。"
+        },
+        placeholders: {
+          1: ["我先理解一下你这句话想表达什么...", "正在分析..."],
+          2: ["我先直接回答你的问题。", "正在整理表达..."],
+          3: ["已经整理好回复内容。"]
+        }
+      };
+      const configs = {
+        api_query: {
+          labels: { 1: "AI 思考", 2: "API 调用", 3: "结果" },
+          defaults: {
+            1: "正在识别您的意图并分析 API 文档...",
+            2: "等待执行 API 调用或需要用户补充信息...",
+            3: "正在准备最终的数据展示表格..."
+          },
+          placeholders: {
+            1: ["正在思考并识别您的意图...", "正在分析...", "正在识别您的意图并分析 API 文档..."],
+            2: ["正在准备 API 调用信息...", "正在调用", "等待 API 调用...", "等待执行 API 调用或需要用户补充信息..."],
+            3: ["正在整理最终结果...", "正在准备最终的数据展示表格..."]
+          }
+        },
+        general_chat: normalChatConfig,
+        context_chat: normalChatConfig,
+        recent_result_followup: normalChatConfig,
+        api_mode_suggestion: {
+          labels: { 1: "理解需求", 2: "模式建议", 3: "回复" },
+          defaults: {
+            1: "我先判断这句更适合直接聊天回复，还是更适合走 API 查询。",
+            2: "当前处于“正常聊天”模式，暂不会直接调用 API。",
+            3: "建议切换到“API调用”后再发一次，我就能继续帮你查。"
+          },
+          placeholders: {
+            1: ["我先判断这句更适合直接聊天回复，还是更适合走 API 查询。", "正在分析..."],
+            2: ["当前处于“正常聊天”模式，暂不会直接调用 API。"],
+            3: ["建议切换到“API调用”后再发一次，我就能继续帮你查。"]
+          }
+        },
+        api_selection: {
+          labels: { 1: "理解需求", 2: "候选接口", 3: "等待选择" },
+          defaults: {
+            1: "正在理解你的需求...",
+            2: "正在整理可能相关的接口...",
+            3: "请从候选接口中选择一个继续。"
+          },
+          placeholders: {
+            1: ["正在理解你的需求...", "正在分析..."],
+            2: ["正在整理可能相关的接口..."],
+            3: ["请从候选接口中选择一个继续。"]
+          }
+        },
+        param_fill: {
+          labels: { 1: "理解需求", 2: "待补参数", 3: "继续执行" },
+          defaults: {
+            1: "正在理解你的需求...",
+            2: "正在检查当前还缺哪些参数...",
+            3: "补充参数后即可继续执行查询。"
+          },
+          placeholders: {
+            1: ["正在理解你的需求...", "正在分析..."],
+            2: ["正在检查当前还缺哪些参数..."],
+            3: ["补充参数后即可继续执行查询。"]
+          }
+        },
+        no_match: {
+          labels: { 1: "理解需求", 2: "检索范围", 3: "下一步建议" },
+          defaults: {
+            1: "我先把你的需求拆清楚，再看看文档里有没有对应能力...",
+            2: "我正在核对当前已加载的接口文档范围...",
+            3: "这次还没命中明确接口，我来告诉你接下来怎么问会更容易查到。"
+          },
+          placeholders: {
+            1: ["我先把你的需求拆清楚，再看看文档里有没有对应能力...", "正在分析..."],
+            2: ["我正在核对当前已加载的接口文档范围..."],
+            3: ["这次还没命中明确接口，我来告诉你接下来怎么问会更容易查到。"]
+          }
+        }
+      };
+      return configs[routeType] || configs.api_query;
+    }
+
+    function getInitialWorkflowRoute(chatMode = "auto") {
+      const normalized = normalizeChatMode(chatMode);
+      if (normalized === "chat") {
+        return "general_chat";
+      }
+      return "api_query";
+    }
+
+    function shouldForceApiWorkflow(nodes = currentNodes) {
+      if (!nodes) return false;
+      return normalizeChatMode(nodes.requestChatMode || "auto") === "api";
+    }
+
+    function applyWorkflowMode(routeType = "api_query", nodes = currentNodes) {
+      if (!nodes || !nodes.card) return;
+      nodes.routeType = routeType || "api_query";
+      const displayRouteType = shouldForceApiWorkflow(nodes) && !CHAT_ROUTE_TYPES.has(nodes.routeType)
+        ? "api_query"
+        : nodes.routeType;
+      const config = getWorkflowConfig(displayRouteType);
+      nodes.displayRouteType = displayRouteType;
+      nodes.stepDefaultTexts = config.defaults;
+      nodes.stepPlaceholderTexts = config.placeholders;
+      const steps = nodes.card.querySelectorAll(".prog-step");
+      steps.forEach((stepEl) => {
+        const stepNum = parseInt(stepEl.dataset.step || "0", 10);
+        if (config.labels[stepNum]) {
+          stepEl.textContent = config.labels[stepNum];
+        }
+      });
+    }
+
+    function hasRenderedStepTable(card, step) {
+      if (!card) return false;
+      const host = card.querySelector(`[data-step-table="${step}"]`);
+      if (!host || !host.childElementCount) {
+        return false;
+      }
+      return host.dataset.renderKind === "table"
+        || host.dataset.renderKind === "selection"
+        || host.dataset.renderKind === "missing_params"
+        || host.dataset.renderKind === "no_match"
+        || host.dataset.renderKind === "mode_suggestion";
+    }
+
+    function updateCardStepVisibility(card, step) {
+      if (!card) return;
+      const contents = card.querySelectorAll("[data-step-content]");
+      contents.forEach((c) => {
+        const contentStep = parseInt(c.dataset.stepContent || "0", 10);
+        const shouldShow = contentStep === step;
+        c.classList.toggle("visible", shouldShow);
+      });
+
+      const tableNodes = card.querySelectorAll("[data-step-table]");
+      tableNodes.forEach((node) => {
+        const tableStep = parseInt(node.dataset.stepTable || "0", 10);
+        const shouldShow = tableStep === step && hasRenderedStepTable(card, tableStep);
+        node.classList.toggle("visible", shouldShow);
+      });
+    }
+
+    function setProgressStep(step) {
+      if (!currentNodes) return;
+      currentNodes.currentStreamStep = step;
+      if (currentNodes.card) {
+        currentNodes.card.dataset.currentStep = String(step);
+      }
+      const steps = currentNodes.card.querySelectorAll(".prog-step");
+      const arrows = currentNodes.card.querySelectorAll(".prog-arrow");
+      steps.forEach((s) => {
+        const sNum = parseInt(s.dataset.step);
+        s.classList.remove("active", "done", "viewing");
+        if (sNum < step) s.classList.add("done");
+        if (sNum === step) s.classList.add("active");
+      });
+      arrows.forEach((a) => {
+        const aNum = parseInt(a.dataset.arrow);
+        if (aNum < step) a.classList.add("done");
+        else a.classList.remove("done");
+      });
+      // Auto-follow if user hasn't manually selected a different step
+      if (currentNodes.viewStep === null) {
+        switchViewStep(step);
+      }
+    }
+
+    function switchViewStep(step) {
+      if (!currentNodes) return;
+      syncAllStepContents(currentNodes);
+      updateCardStepVisibility(currentNodes.card, step);
+      // Update prog-step viewing indicator
+      const steps = currentNodes.card.querySelectorAll(".prog-step");
+      steps.forEach((s) => {
+        s.classList.remove("viewing");
+        if (parseInt(s.dataset.step) === step) s.classList.add("viewing");
+      });
+      currentNodes.mainContent = currentNodes.card.querySelector(`[data-step-content="${step}"].visible`);
+      if (currentNodes.card) {
+        currentNodes.card.dataset.viewStep = currentNodes.viewStep === null ? "" : String(step);
+      }
+      stopTypingState(currentNodes);
+      renderStepText(step, currentNodes);
+    }
+
+    function hideStreamingBadge() {
+      if (!currentNodes) return;
+      const badge = currentNodes.card.querySelector('[data-role="streaming-badge"]');
+      if (badge) badge.setAttribute("hidden", "");
+      
+      // 停止所有脉冲动画
+      const steps = currentNodes.card.querySelectorAll(".prog-step");
+      steps.forEach((s) => {
+        const stepNum = parseInt(s.dataset.step || "0", 10);
+        s.classList.remove("active");
+        
+        // 只有当该步骤有内容，或者是已经成功走过的步骤（由后端明确指示），才标记为 done
+        const hasContent = hasStepContent(stepNum) || hasRenderedStepTable(currentNodes.card, stepNum);
+        const isPassed = stepNum < (currentNodes.currentStreamStep || 0);
+        
+        if (hasContent || isPassed) {
+          s.classList.add("done");
+        } else {
+          s.classList.remove("done");
+        }
+      });
+      
+      const arrows = currentNodes.card.querySelectorAll(".prog-arrow");
+      arrows.forEach((a) => {
+        const arrowStep = parseInt(a.dataset.arrow || "0", 10);
+        const nextStepHasContent = hasStepContent(arrowStep + 1) || hasRenderedStepTable(currentNodes.card, arrowStep + 1);
+        if (arrowStep < (currentNodes.currentStreamStep || 0) || nextStepHasContent) {
+          a.classList.add("done");
+        } else {
+          a.classList.remove("done");
+        }
+      });
+    }
+
+    function switchCardViewStep(card, step) {
+      if (!card) return;
+      updateCardStepVisibility(card, step);
+      const steps = card.querySelectorAll(".prog-step");
+      steps.forEach((s) => {
+        s.classList.remove("viewing");
+        if (parseInt(s.dataset.step) === step) s.classList.add("viewing");
+      });
+    }
+
+    function syncAllStepContents(nodes = currentNodes) {
+      if (!nodes || !nodes.card || !nodes.stepFullTexts) return;
+      [1, 2, 3].forEach((step) => {
+        const el = nodes.card.querySelector(`[data-step-content="${step}"]`);
+        if (!el) return;
+        const savedText = nodes.stepFullTexts[step] || nodes.stepFullTexts[String(step)] || "";
+        el.textContent = savedText;
+      });
+    }
+
+    function persistStepTexts(nodes) {
+      syncAllStepContents(nodes);
+    }
+
+    function isPlaceholderText(text, step, nodes = currentNodes) {
+      if (!nodes) return false;
+      const normalized = String(text || "").trim();
+      if (!normalized) return false;
+      const placeholders = (nodes.stepPlaceholderTexts && nodes.stepPlaceholderTexts[step]) || [];
+      return placeholders.some((item) => normalized === item || normalized.startsWith(item));
+    }
+
+    function getStepElement(step, nodes = currentNodes) {
+      if (!nodes || !nodes.card) return null;
+      return nodes.card.querySelector(`[data-step-content="${step}"]`);
+    }
+
+    function stopTypingState(nodes = currentNodes) {
+      if (!nodes) return;
+      nodes.mainPending = "";
+      if (nodes.mainTimer) {
+        window.clearTimeout(nodes.mainTimer);
+        nodes.mainTimer = null;
+      }
+      setTypingVisual(false);
+    }
+
+    function renderStepText(step, nodes = currentNodes) {
+      if (!nodes) return;
+      const el = getStepElement(step, nodes);
+      if (!el) return;
+      const fullText = (nodes.stepFullTexts && (nodes.stepFullTexts[step] || nodes.stepFullTexts[String(step)])) || "";
+      el.textContent = fullText;
+      if ((nodes.viewStep !== null ? nodes.viewStep : nodes.currentStreamStep) === step) {
+        nodes.mainContent = el;
+        nodes.mainTyped = fullText;
+        el.scrollTop = el.scrollHeight;
+      }
+    }
+
+    function forceStepText(step, text, replace = false) {
+      if (!currentNodes) return;
+      const nodes = currentNodes;
+      if (!nodes.stepFullTexts) nodes.stepFullTexts = {1: "", 2: "", 3: ""};
+      const nextText = text || "";
+      nodes.stepFullTexts[step] = replace ? nextText : ((nodes.stepFullTexts[step] || "") + nextText);
+      stopTypingState(nodes);
+      renderStepText(step, nodes);
+      persistStepTexts(nodes);
+    }
+
+    function getStepFullText(step) {
+      if (!currentNodes || !currentNodes.stepFullTexts) {
+        return "";
+      }
+      return currentNodes.stepFullTexts[String(step)] || currentNodes.stepFullTexts[step] || "";
+    }
+
+    function hasStepContent(step) {
+      return Boolean((getStepFullText(step) || "").trim());
+    }
+
+    function isOnlyStepPlaceholder(step) {
+      if (!currentNodes || !currentNodes.stepFullTexts) return false;
+      const existing = (currentNodes.stepFullTexts[step] || currentNodes.stepFullTexts[String(step)] || "").trim();
+      if (!existing) return false;
+      return isPlaceholderText(existing, step, currentNodes);
+    }
+
+    function buildEmergencyChatFallback(userInput = "") {
+      const text = String(userInput || "").trim();
+      if (!text) {
+        return "我在呢，你想问什么？";
+      }
+      if (/^(请问)+$/.test(text)) {
+        return "我在呢。你想问聚水潭哪块？比如查订单、库存、商品还是店铺？";
+      }
+      if (/^[A-Za-z0-9_-]{4,32}$/.test(text)) {
+        return `收到“${text}”。这看起来像一个编码，你是想查商品、订单还是其他信息？`;
+      }
+      return `收到“${text}”。你可以再说具体一点，我就能继续帮你。`;
+    }
+
+    function looksLikeRecentMessagesQuery(text = "") {
+      const normalized = String(text || "").trim();
+      if (!normalized) return false;
+      const recallTerms = [
+        "刚刚给你发的", "刚刚发的", "我刚刚发了什么", "我刚才发了什么", "我发了什么",
+        "我刚刚问了什么", "我刚才问了什么", "我问了什么", "我上一个问题", "我上一条问题",
+        "我上个问题", "上个问题是什么", "上一条我问的", "上次我问的", "我上一句说了什么",
+        "我问了你什么", "我都问了什么", "我问你什么了", "全部告诉我", "都告诉我",
+        "那几条消息", "前几条消息", "刚刚那几条", "最近几条消息", "最近几句",
+        "我刚刚说了什么", "我刚才说了什么", "你刚刚说了什么", "你刚才说了什么",
+        "我们刚才聊了什么", "刚才聊了什么", "消息是什么", "消息内容"
+      ];
+      if (recallTerms.some((term) => normalized.includes(term))) {
+        return true;
+      }
+      const compact = normalized.replace(/\s+/g, "");
+      const recallPatterns = [
+        /我(?:刚刚|刚才|之前|上次|上一次)?(?:都)?(?:问|说|发)(?:了)?你?什么/,
+        /我(?:刚刚|刚才|之前|上次|上一条|上一个)?(?:提问|问过)了?什么/,
+        /(?:把|将)?我(?:刚刚|刚才|之前|上次|上一次)?(?:问|说|发)的(?:内容|消息|问题)?(?:全部|都)?告诉我/
+      ];
+      return recallPatterns.some((pattern) => pattern.test(compact));
+    }
+
+    function detectRecentMessagesRole(text = "") {
+      const normalized = String(text || "").trim();
+      if (!normalized) return null;
+      const userTerms = [
+        "我刚刚发", "我刚才发", "我发了什么", "我刚刚说", "我刚才说", "我说了什么", "给你发的",
+        "我刚刚问了什么", "我刚才问了什么", "我问了什么", "我上一个问题", "我上一条问题",
+        "我上个问题", "上次我问的", "上一条我问的", "我问了你什么", "我都问了什么", "我问你什么了",
+        "我刚刚问的", "我刚才问的", "我问的全部", "把我刚刚问的", "把我刚才问的"
+      ];
+      const assistantTerms = [
+        "你刚刚说", "你刚才说", "你的回答", "你回复了什么", "你上一个回答", "你上一条回复"
+      ];
+      if (userTerms.some((term) => normalized.includes(term))) return "user";
+      if (assistantTerms.some((term) => normalized.includes(term))) return "assistant";
+      const compact = normalized.replace(/\s+/g, "");
+      if (/我(?:刚刚|刚才|之前|上次|上一次)?(?:都)?(?:问|说|发)(?:了)?你?什么/.test(compact)) return "user";
+      if (/(?:把|将)?我(?:刚刚|刚才|之前|上次|上一次)?问的(?:内容|消息|问题)?(?:全部|都)?告诉我/.test(compact)) return "user";
+      if (/你(?:刚刚|刚才|之前|上次|上一次)?(?:都)?(?:说|回复|回答)(?:了)?什么/.test(compact)) return "assistant";
+      return null;
+    }
+
+    function getRecentMessagesFromDom(role = null, limit = 20, excludeText = "") {
+      const normalizedExclude = String(excludeText || "").trim();
+      const items = [];
+      const messageNodes = Array.from(chatList.querySelectorAll(".message"));
+      messageNodes.forEach((node) => {
+        const currentRole = node.classList.contains("user")
+          ? "user"
+          : (node.classList.contains("assistant") ? "assistant" : "");
+        if (!currentRole) return;
+        if (role && currentRole !== role) return;
+        let content = "";
+        if (currentRole === "user") {
+          const bubble = node.querySelector(".bubble");
+          content = decodeHtml((bubble && bubble.dataset && bubble.dataset.originalText) || "");
+        } else {
+          const body = node.querySelector(".message-body");
+          content = (body && body.textContent) ? body.textContent.trim() : "";
+        }
+        content = String(content || "").trim();
+        if (!content) return;
+        if (normalizedExclude && content === normalizedExclude) return;
+        items.push({ role: currentRole, content });
+      });
+      return items.slice(-limit);
+    }
+
+    function buildRecentMessagesFallbackFromDom(userInput = "") {
+      const text = String(userInput || "").trim();
+      if (!looksLikeRecentMessagesQuery(text)) {
+        return "";
+      }
+      const role = detectRecentMessagesRole(text);
+      const maxMessages = role === "assistant" && !/全部|都/.test(text) ? 8 : 20;
+      const recentMessages = getRecentMessagesFromDom(role || "user", maxMessages, text);
+      if (!recentMessages.length) {
+        return "";
+      }
+      const header = role === "assistant"
+        ? "我刚刚回复过你的几条内容是："
+        : "你刚刚发给我的几条消息是：";
+      const lines = [header];
+      recentMessages.forEach((item, index) => {
+        const roleDisplay = item.role === "assistant" ? "我" : "你";
+        lines.push(`${index + 1}. ${roleDisplay}说：${item.content}`);
+      });
+      lines.push("如果你要，我也可以直接接着其中某一条继续处理。");
+      return lines.join("\n");
+    }
+
+    function ensureNoPlaceholderLeak(nodes = currentNodes, userInput = "") {
+      if (!nodes) return;
+      if (nodes.hasTerminalError || nodes.receivedFinalEvent) {
+        return;
+      }
+      const step1 = (nodes.stepFullTexts && (nodes.stepFullTexts[1] || nodes.stepFullTexts["1"]) || "").trim();
+      const step2 = (nodes.stepFullTexts && (nodes.stepFullTexts[2] || nodes.stepFullTexts["2"]) || "").trim();
+      const step3 = (nodes.stepFullTexts && (nodes.stepFullTexts[3] || nodes.stepFullTexts["3"]) || "").trim();
+      const step1Bad = !step1 || isPlaceholderText(step1, 1, nodes);
+      const step2Bad = !step2 || isPlaceholderText(step2, 2, nodes);
+      const step3Bad = !step3 || isPlaceholderText(step3, 3, nodes);
+      if (!(step1Bad && step2Bad && step3Bad) && !step2Bad) {
+        return;
+      }
+      if (shouldForceApiWorkflow(nodes)) {
+        applyWorkflowMode("api_query", nodes);
+        nodes.stepFullTexts = {
+          1: step1Bad ? "" : step1,
+          2: "这轮请求在展示 API 结果前中断了，暂时还没收到完整返回。",
+          3: "你可以先重试一次；如果仍然复现，我再继续帮你排查是流式传输中断，还是后端执行链路没有走完。"
+        };
+        nodes.currentStreamStep = 3;
+        syncAllStepContents(nodes);
+        updateCardStepVisibility(nodes.card, nodes.viewStep || 3);
+        return;
+      }
+      const fallback = buildRecentMessagesFallbackFromDom(userInput) || buildEmergencyChatFallback(userInput);
+      nodes.routeType = "general_chat";
+      applyWorkflowMode("general_chat", nodes);
+      nodes.stepFullTexts = {
+        1: "",
+        2: fallback,
+        3: ""
+      };
+      nodes.currentStreamStep = 2;
+      syncAllStepContents(nodes);
+      updateCardStepVisibility(nodes.card, nodes.viewStep || 2);
+    }
+
+    function ensureStepPlaceholder(step, message = "") {
+      if (!currentNodes) return;
+      const defaultTexts = currentNodes.stepDefaultTexts || {};
+      const text = (message || defaultTexts[step] || "").trim();
+      if (!text || (hasStepContent(step) && !isOnlyStepPlaceholder(step))) {
+        return;
+      }
+      forceStepText(step, text, true);
+    }
+
+    function clearStepPlaceholder(step) {
+      if (!currentNodes || !currentNodes.stepFullTexts) return;
+      if (isOnlyStepPlaceholder(step)) {
+        forceStepText(step, "", true);
+      }
+    }
+
+    function buildStep2Fallback(finalData = null) {
+      const data = finalData || {};
+      const routeType = data.route_type || (currentNodes && currentNodes.routeType) || "api_query";
+      if (CHAT_ROUTE_TYPES.has(routeType)) {
+        return "本轮无需调用 API，我会直接按聊天方式回复你。";
+      }
+      if (routeType === "api_mode_suggestion") {
+        return "你当前在“正常聊天”模式，这句更适合切到“API调用”后继续查询。";
+      }
+      if (routeType === "api_selection") {
+        return "我找到了多个可能相关的接口，等待你确认最匹配的一个。";
+      }
+      if (routeType === "param_fill") {
+        const missing = Array.isArray(data.missing_required_params) ? data.missing_required_params.map((item) => item.name).filter(Boolean).join("、") : "必要参数";
+        return `我这边还缺少这些关键参数：${missing}。你直接把值发给我，我继续往下执行。`;
+      }
+      if (routeType === "no_match") {
+        return "我已经帮你检查过当前已加载的 API 文档范围，这次需求暂时还没命中明确可调用的接口。";
+      }
+      const apiLabel = data.api_url || data.tool_name || "未触发接口调用";
+      const lines = [`API 路径: ${apiLabel}`];
+      if (data.biz && Object.keys(data.biz).length) {
+        lines.push("", "入参:", JSON.stringify(data.biz, null, 2));
+      } else if (data.requires_api_selection) {
+        lines.push("", "当前需要先选择最匹配的接口，暂未执行 API 调用。");
+      } else if (data.requires_user_input) {
+        const missing = Array.isArray(data.missing_required_params) ? data.missing_required_params.map((item) => item.name).filter(Boolean).join("、") : "必要参数";
+        lines.push("", `当前缺少必填参数：${missing}，暂未执行 API 调用。`);
+      }
+      return lines.join("\n");
+    }
+
+    function buildStep2DetailsFromFinal(finalData = null) {
+      const data = finalData || {};
+      const calls = Array.isArray(data.tool_calls_made) ? data.tool_calls_made : [];
+      if (!calls.length) {
+        return buildStep2Fallback(data);
+      }
+      return calls.map((call, index) => {
+        const rawResult = call && typeof call.result === "object" ? call.result : {};
+        const rawSummary = {
+          code: rawResult.code,
+          msg: rawResult.msg || "",
+          data: rawResult.data || {}
+        };
+        return [
+          `第 ${index + 1} 次调用`,
+          `API 路径: ${call.api_path || call.name || data.api_url || "未知接口"}`,
+          `工具函数: ${call.name || data.tool_name || "未知工具"}`,
+          "",
+          "入参:",
+          JSON.stringify(call.args || {}, null, 2),
+          "",
+          "返回 JSON:",
+          JSON.stringify(rawSummary, null, 2)
+        ].join("\n");
+      }).join("\n\n--------------------\n\n");
+    }
+
+    function renderStep3HostFromFinal(nodes, finalData = null) {
+      if (!nodes || !nodes.card) return false;
+      const data = finalData || {};
+      const tableHost = nodes.card.querySelector('[data-role="table-host"]');
+      if (!tableHost) return false;
+
+      tableHost.dataset.renderKind = "empty";
+      tableHost.innerHTML = "";
+
+      const resolvedTable = resolveTableData(data.table_data || null, data.analysis || "");
+      if (resolvedTable) {
+        renderResultTable(tableHost, resolvedTable);
+        return true;
+      }
+      if (data.route_type === "api_mode_suggestion" && data.user_input) {
+        renderApiModeSuggestionNotice(tableHost, data.user_input, data.analysis || "", data.suggested_mode || "api");
+        return true;
+      }
+      if (data.no_match_found) {
+        renderNoMatchNotice(tableHost, data.analysis || "");
+        return true;
+      }
+      if (data.requires_user_input && Array.isArray(data.missing_required_params) && data.missing_required_params.length) {
+        renderMissingParamsNotice(tableHost, data.missing_required_params, data.analysis || "");
+        return true;
+      }
+      if (data.requires_api_selection && Array.isArray(data.api_candidates) && data.api_candidates.length) {
+        renderApiSelectionCards(tableHost, data.api_candidates, data.analysis || "", data.user_input || "");
+        return true;
+      }
+      return false;
+    }
+
+    function hydrateAssistantCardFromFinal(finalData = null) {
+      if (!currentNodes) return;
+      const data = finalData || {};
+      applyWorkflowMode(data.route_type || "api_query", currentNodes);
+      const defaultTexts = currentNodes.stepDefaultTexts || {};
+      const routeType = currentNodes.routeType || "api_query";
+      const thinkingText = (data.thinking_raw || "").trim() || getStepFullText(1) || data.analysis || defaultTexts[1] || "";
+      const step2Text = buildStep2DetailsFromFinal(data);
+      renderStep3HostFromFinal(currentNodes, data);
+      const analysisText = (data.analysis || "").trim();
+
+      if (CHAT_ROUTE_TYPES.has(routeType)) {
+        const safeChatText = analysisText || (data.thinking_raw || "").trim() || "我这边暂时没生成出有效回复，你把问题再发一次试试。";
+        forceStepText(1, thinkingText || defaultTexts[1] || "", true);
+        forceStepText(2, safeChatText, true);
+        forceStepText(3, defaultTexts[3] || "本轮未调用 API。", true);
+        currentNodes.currentStreamStep = 2;
+        updateCardStepVisibility(currentNodes.card, currentNodes.viewStep || 2);
+        return;
+      }
+
+      if (routeType === "api_mode_suggestion") {
+        forceStepText(1, thinkingText || defaultTexts[1] || "", true);
+        forceStepText(2, step2Text || defaultTexts[2] || "", true);
+        forceStepText(3, analysisText || defaultTexts[3] || "", true);
+        currentNodes.currentStreamStep = 3;
+        updateCardStepVisibility(currentNodes.card, currentNodes.viewStep || 3);
+        return;
+      }
+
+      forceStepText(1, thinkingText, true);
+      forceStepText(2, step2Text || defaultTexts[2] || "", true);
+      forceStepText(3, analysisText || "暂无可展示内容。", true);
+      updateCardStepVisibility(currentNodes.card, currentNodes.viewStep || currentNodes.currentStreamStep || 3);
+    }
+
+    function ensureCompletedStepContent(finalData = null) {
+      if (!currentNodes) return;
+      const routeType = (finalData && finalData.route_type) || currentNodes.routeType || "api_query";
+      const defaultTexts = currentNodes.stepDefaultTexts || {};
+      if (!hasStepContent(1) || isOnlyStepPlaceholder(1)) {
+        const analysis = finalData && (finalData.thinking_raw || finalData.analysis_raw || finalData.analysis);
+        forceStepText(1, analysis || defaultTexts[1] || "", true);
+      }
+
+      if (!hasStepContent(2) || isOnlyStepPlaceholder(2)) {
+        if (CHAT_ROUTE_TYPES.has(routeType)) {
+          const safeChatText = (finalData && (finalData.analysis || finalData.thinking_raw)) || defaultTexts[2] || "我这边暂时没生成出有效回复，你把问题再发一次试试。";
+          forceStepText(2, safeChatText, true);
+        } else {
+          forceStepText(2, buildStep2Fallback(finalData), true);
+        }
+      }
+
+      if (!hasStepContent(3) || isOnlyStepPlaceholder(3)) {
+        if (CHAT_ROUTE_TYPES.has(routeType)) {
+          forceStepText(3, defaultTexts[3] || "本轮未调用 API。", true);
+        } else if (finalData && finalData.error) {
+          forceStepText(3, `错误：${finalData.error}`, true);
+        } else {
+          forceStepText(3, (finalData && finalData.analysis) || "暂无可展示内容。", true);
+        }
+      }
+      syncAllStepContents(currentNodes);
+    }
+
+    function computeTypingStep(text) {
+      if (!text) {
+        return { size: 1, delay: 6 };
+      }
+      
+      // If buffer is too large, speed up typing significantly
+      const bufferSize = text.length;
+      if (bufferSize > 500) return { size: Math.min(bufferSize, 50), delay: 1 };
+      if (bufferSize > 100) return { size: 10, delay: 2 };
+      
+      const char = text[0];
+      const rand = () => Math.random() * 3 - 1.5;
+      if (/\n/.test(char)) {
+        return { size: 1, delay: 2 };
+      }
+      if (/[，。！？：；、,.!?;:]/.test(char)) {
+        return { size: 1, delay: 12 };
+      }
+      if (/[a-zA-Z0-9]/.test(char)) {
+        const group = text.match(/^[a-zA-Z0-9]+/);
+        const len = group ? Math.min(group[0].length, 12) : 1;
+        return { size: len, delay: 3 };
+      }
+      if (/[\u4e00-\u9fff]/.test(char)) {
+        const group = text.match(/^[\u4e00-\u9fff]+/);
+        const len = group ? Math.min(group[0].length, 8) : 1;
+        return { size: len, delay: 8 + rand() };
+      }
+      return { size: 1, delay: 6 + rand() };
+    }
+
+    function updateMainContent() {
+      if (!currentNodes || !currentNodes.mainContent) return;
+      currentNodes.mainContent.textContent = currentNodes.mainTyped;
+      currentNodes.mainContent.scrollTop = currentNodes.mainContent.scrollHeight;
+      scrollChatToBottom(false);
+    }
+
+    function setTypingVisual(typing) {
+      if (!currentNodes || !currentNodes.mainContent) return;
+      currentNodes.mainContent.classList.toggle("is-typing", typing);
+    }
+
+    function drainMainTypewriter() {
+      if (!currentNodes) return;
+      const nodes = currentNodes;
+      if (!nodes.mainPending) {
+        nodes.mainTimer = null;
+        setTypingVisual(false);
+        return;
+      }
+      const { size, delay } = computeTypingStep(nodes.mainPending);
+      nodes.mainTyped += nodes.mainPending.slice(0, size);
+      nodes.mainPending = nodes.mainPending.slice(size);
+      updateMainContent();
+      setTypingVisual(true);
+      nodes.mainTimer = window.setTimeout(() => drainMainTypewriter(), delay);
+    }
+
+    function appendMainText(text, immediate = false, step = null) {
+      if (!currentNodes) return;
+      const nodes = currentNodes;
+      const targetStep = step || nodes.currentStreamStep || 1;
+
+      // Accumulate full text per step
+      if (!nodes.stepFullTexts) nodes.stepFullTexts = {1: "", 2: "", 3: ""};
+      nodes.stepFullTexts[targetStep] = (nodes.stepFullTexts[targetStep] || "") + (text || "");
+
+      const targetEl = getStepElement(targetStep, nodes);
+      if (targetEl) {
+        targetEl.textContent = nodes.stepFullTexts[targetStep];
+      }
+      syncAllStepContents(nodes);
+      stopTypingState(nodes);
+      renderStepText(targetStep, nodes);
+      scrollChatToBottom(false);
+    }
+
+    function parseMarkdownTable(text) {
+      const cleaned = stripMarkdownFence(text);
+      const lines = cleaned.split(/\r?\n/);
+      const tableLines = [];
+      const extraLines = [];
+      let started = false;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          if (started) {
+            extraLines.push("");
+          }
+          continue;
+        }
+        if (line.startsWith("|") && line.endsWith("|")) {
+          tableLines.push(line);
+          started = true;
+          continue;
+        }
+        if (started) {
+          extraLines.push(rawLine);
+        }
+      }
+
+      if (tableLines.length < 2) {
+        return null;
+      }
+
+      const headers = tableLines[0].split("|").slice(1, -1).map((cell) => cell.trim());
+      const rows = tableLines.slice(2)
+        .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()))
+        .filter((cells) => cells.some(Boolean))
+        .map((cells) => {
+          const item = {};
+          headers.forEach((header, index) => {
+            item[header || `列${index + 1}`] = cells[index] || "";
+          });
+          return item;
+        });
+
+      return {
+        headers,
+        rows,
+        summaryText: extraLines.join("\n").trim()
+      };
+    }
+
+    function renderRichText(text) {
+      const cleaned = stripMarkdownFence(text);
+      if (!cleaned) {
+        return `<div class="empty-state">暂无内容</div>`;
+      }
+
+      // Check for code blocks first
+      if (cleaned.startsWith("```")) {
+         const codeContent = cleaned.replace(/^```(\w+)?\n/, "").replace(/\n```$/, "");
+         return `<pre class="typewriter-pre"><code>${escapeHtml(codeContent)}</code></pre>`;
+      }
+
+      const lines = cleaned.split(/\r?\n/);
+      const html = [];
+      let listMode = "";
+
+      function closeList() {
+        if (listMode) {
+          html.push(`</${listMode}>`);
+          listMode = "";
+        }
+      }
+
+      function formatInline(str) {
+        let result = escapeHtml(str);
+        result = result.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        result = result.replace(/\*(.+?)\*/g, "<em>$1</em>");
+        result = result.replace(/`(.+?)`/g, "<code>$1</code>");
+        return result;
+      }
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          closeList();
+          continue;
+        }
+        if (/^[-*]\s+/.test(trimmed)) {
+          if (listMode !== "ul") {
+            closeList();
+            listMode = "ul";
+            html.push("<ul>");
+          }
+          html.push(`<li>${formatInline(trimmed.replace(/^[-*]\s+/, ""))}</li>`);
+          continue;
+        }
+        if (/^\d+\.\s+/.test(trimmed)) {
+          if (listMode !== "ol") {
+            closeList();
+            listMode = "ol";
+            html.push("<ol>");
+          }
+          html.push(`<li>${formatInline(trimmed.replace(/^\d+\.\s+/, ""))}</li>`);
+          continue;
+        }
+        if (/^###\s+/.test(trimmed)) {
+          closeList();
+          html.push(`<h4>${formatInline(trimmed.replace(/^###\s+/, ""))}</h4>`);
+          continue;
+        }
+        if (/^##\s+/.test(trimmed)) {
+          closeList();
+          html.push(`<h3>${formatInline(trimmed.replace(/^##\s+/, ""))}</h3>`);
+          continue;
+        }
+        closeList();
+        html.push(`<p>${formatInline(line)}</p>`);
+      }
+
+      closeList();
+      return `<div class="result-richtext">${html.join("") || `<pre>${escapeHtml(cleaned)}</pre>`}</div>`;
+    }
+
+    function getFilteredRows(state) {
+      const query = (state.query || "").trim().toLowerCase();
+      if (!query) {
+        return state.rows;
+      }
+      return state.rows.filter((row) => Object.values(row).some((value) => String(value || "").toLowerCase().includes(query)));
+    }
+
+    function normalizePositiveInt(value) {
+      const number = Number(value);
+      if (!Number.isFinite(number) || number <= 0) {
+        return null;
+      }
+      return Math.floor(number);
+    }
+
+    function applyTableFilter(widgetId) {
+      const state = tableStore.get(widgetId);
+      if (!state) {
+        return;
+      }
+      const nextQuery = String(state.queryDraft || "").trim();
+      const shouldRefresh = state.query !== nextQuery || state.queryDraft !== nextQuery;
+      state.queryDraft = nextQuery;
+      if (!shouldRefresh) {
+        return;
+      }
+      state.query = nextQuery;
+      state.page = 1;
+      renderTableWidget(widgetId);
+    }
+
+    function resolvePendingPageSize(state) {
+      const customDraft = String(state.pageSizeCustomDraft || "").trim();
+      if (customDraft) {
+        return normalizePositiveInt(customDraft);
+      }
+      return normalizePositiveInt(state.pageSizeDraft) || normalizePositiveInt(state.pageSize) || 10;
+    }
+
+    function applyTablePageSize(widgetId) {
+      const state = tableStore.get(widgetId);
+      if (!state) {
+        return;
+      }
+      const nextPageSize = resolvePendingPageSize(state);
+      if (!nextPageSize) {
+        return;
+      }
+      const nextCustomDraft = [10, 20, 50].includes(nextPageSize) ? "" : String(nextPageSize);
+      const shouldRefresh = state.pageSize !== nextPageSize
+        || state.pageSizeDraft !== nextPageSize
+        || state.pageSizeCustomDraft !== nextCustomDraft;
+      state.pageSizeDraft = nextPageSize;
+      state.pageSizeCustomDraft = nextCustomDraft;
+      if (!shouldRefresh) {
+        return;
+      }
+      state.pageSize = nextPageSize;
+      state.page = 1;
+      renderTableWidget(widgetId);
+    }
+
+    function computeTablePagination(state) {
+      const filteredRows = getFilteredRows(state);
+      const totalPages = Math.max(1, Math.ceil(filteredRows.length / state.pageSize));
+      state.page = Math.min(state.page, totalPages);
+      const startIndex = (state.page - 1) * state.pageSize;
+      const pageRows = filteredRows.slice(startIndex, startIndex + state.pageSize);
+      const visibleStart = filteredRows.length ? startIndex + 1 : 0;
+      const visibleEnd = filteredRows.length ? startIndex + pageRows.length : 0;
+      return { filteredRows, totalPages, startIndex, pageRows, visibleStart, visibleEnd };
+    }
+
+    function buildPageSizeOptions(currentSize) {
+      const baseSizes = [10, 20, 50];
+      const options = [];
+      if (currentSize && !baseSizes.includes(currentSize)) {
+        options.push(`<option value="${currentSize}" selected>每页 ${currentSize} 条（自定义）</option>`);
+      }
+      options.push(
+        baseSizes
+          .map((size) => `<option value="${size}" ${size === currentSize ? "selected" : ""}>每页 ${size} 条</option>`)
+          .join("")
+      );
+      return options.join("");
+    }
+
+    function buildTableWidgetHtml(widgetId) {
+      const state = tableStore.get(widgetId);
+      if (!state) {
+        return `<div class="empty-state">表格数据不存在</div>`;
+      }
+      const activePageSizeDraft = normalizePositiveInt(state.pageSizeDraft) || normalizePositiveInt(state.pageSize) || 10;
+
+      const { filteredRows, totalPages, startIndex, pageRows, visibleStart, visibleEnd } = computeTablePagination(state);
+      const visibleCols = state.headers;
+      const tableHtml = pageRows.length
+        ? `
+          <div class="table-wrap">
+            <table class="result-table">
+              <thead><tr><th class="row-number">#</th>${visibleCols.map((header) => `<th>${escapeHtml(header)}</th>`).join("")}</tr></thead>
+              <tbody>
+                ${pageRows.map((row, idx) => `<tr><td class="row-number">${startIndex + idx + 1}</td>${visibleCols.map((header) => `<td>${escapeHtml(String(row[header] || ""))}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `
+        : `<div class="empty-state">筛选后没有匹配数据</div>`;
+
+      return `
+        <div class="table-card" data-widget-id="${widgetId}">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <span class="table-pill">共 ${state.rows.length} 行</span>
+              ${state.query ? `<span class="table-pill highlight">筛选得 ${filteredRows.length} 行</span>` : ""}
+              <input
+                class="table-search"
+                data-action="table-filter"
+                data-widget-id="${widgetId}"
+                type="text"
+                placeholder="筛选表格内容..."
+                value="${escapeHtml(state.queryDraft)}"
+              >
+              <button type="button" class="page-btn table-inline-btn" data-action="table-apply-filter" data-widget-id="${widgetId}">
+                筛选
+              </button>
+            </div>
+            <div class="table-toolbar-right">
+              <span class="table-pill">当前 ${pageRows.length} 行</span>
+            </div>
+          </div>
+          <div class="table-shell" ${state.collapsed ? "hidden" : ""}>
+            ${tableHtml}
+          </div>
+          <div class="table-footer" ${state.collapsed ? "hidden" : ""}>
+            <div class="table-footer-left">
+              <span class="table-footer-label">结果操作</span>
+              <div class="table-action-group table-action-column">
+                <button type="button" class="tool-btn tool-primary" data-action="table-export-current-csv" data-widget-id="${widgetId}">
+                  导出当前页到 Excel
+                </button>
+                <button type="button" class="tool-btn tool-secondary" data-action="table-export-current-img" data-widget-id="${widgetId}">
+                  导出当前页为图片
+                </button>
+                <button type="button" class="tool-btn tool-primary" data-action="table-export-all-csv" data-widget-id="${widgetId}">
+                  导出全部数据到 Excel
+                </button>
+                <button type="button" class="tool-btn tool-secondary" data-action="table-export-all-img" data-widget-id="${widgetId}">
+                  导出全部数据为图片
+                </button>
+                <button type="button" class="tool-btn" data-action="copy-table-json" data-widget-id="${widgetId}">
+                  复制 JSON
+                </button>
+              </div>
+            </div>
+            <div class="table-footer-right">
+              <div class="pagination">
+                <div class="pagination-meta">第 ${state.page} / ${totalPages} 页</div>
+                <div class="pagination-actions">
+                  <span class="table-footer-label">分页设置</span>
+                  <div class="table-pager-group">
+                    <span class="table-footer-badge">显示 ${visibleStart}-${visibleEnd} / ${filteredRows.length} 条</span>
+                    <select class="page-size" data-action="table-page-size" data-widget-id="${widgetId}">
+                      ${buildPageSizeOptions(activePageSizeDraft)}
+                    </select>
+                    <input
+                      class="page-size-custom"
+                      data-action="table-page-size-custom"
+                      data-widget-id="${widgetId}"
+                      type="number"
+                      min="1"
+                      placeholder="自定义条数"
+                      value="${escapeHtml(state.pageSizeCustomDraft)}"
+                    >
+                    <button type="button" class="page-btn table-inline-btn" data-action="table-apply-page-size" data-widget-id="${widgetId}">
+                      设置
+                    </button>
+                    <button type="button" class="page-btn" data-action="table-prev" data-widget-id="${widgetId}" ${state.page <= 1 ? "disabled" : ""}>上一页</button>
+                    <button type="button" class="page-btn" data-action="table-next" data-widget-id="${widgetId}" ${state.page >= totalPages ? "disabled" : ""}>下一页</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTableWidget(widgetId, host = null) {
+      const targetHost = host || chatList.querySelector(`[data-widget-host="${widgetId}"]`);
+      if (!targetHost) {
+        return;
+      }
+      targetHost.innerHTML = buildTableWidgetHtml(widgetId);
+    }
+
+    function resolveTableData(tableData = null, fallbackText = "") {
+      if (tableData && Array.isArray(tableData.headers) && Array.isArray(tableData.rows) && tableData.rows.length) {
+        return tableData;
+      }
+      const parsed = parseMarkdownTable(fallbackText || "");
+      if (parsed && Array.isArray(parsed.headers) && Array.isArray(parsed.rows) && parsed.rows.length) {
+        return parsed;
+      }
+      return null;
+    }
+
+    function renderResultTable(container, tableData = null) {
+      if (!container) {
+        return false;
+      }
+      if (tableData && Array.isArray(tableData.headers) && Array.isArray(tableData.rows) && tableData.rows.length) {
+        container.dataset.renderKind = "table";
+        const widgetId = registerTableWidget({
+          headers: tableData.headers,
+          rows: tableData.rows
+        });
+        container.innerHTML = `<div data-widget-host="${widgetId}"></div>`;
+        renderTableWidget(widgetId, container.querySelector(`[data-widget-host="${widgetId}"]`));
+        return true;
+      }
+      container.dataset.renderKind = "empty";
+      container.innerHTML = `<div class="empty-state">暂无可展示表格</div>`;
+      return false;
+    }
+
+    function cloneToolCallsForFinal(nodes) {
+      if (!nodes || !Array.isArray(nodes.streamToolCalls) || !nodes.streamToolCalls.length) {
+        return [];
+      }
+      return nodes.streamToolCalls.map((call) => ({
+        name: call.name || "",
+        api_path: call.api_path || "",
+        args: call.args ? JSON.parse(JSON.stringify(call.args)) : {},
+        result: call.result ? JSON.parse(JSON.stringify(call.result)) : {},
+      }));
+    }
+
+    function renderApiSelectionCards(container, candidates = [], promptText = "", originalQuery = "") {
+      if (!container) {
+        return false;
+      }
+      if (!Array.isArray(candidates) || !candidates.length) {
+        container.innerHTML = "";
+        return false;
+      }
+
+      container.innerHTML = `
+        <div class="api-choice-list">
+          ${promptText ? `<div class="summary-note">${escapeHtml(promptText)}</div>` : ""}
+          ${candidates.map((item, index) => `
+            <div class="api-choice-card ${item.is_recommended ? "is-recommended" : ""}">
+              <div class="api-choice-main">
+                <div class="api-choice-top">
+                  <div class="api-choice-title">
+                    <span class="api-choice-rank ${item.is_recommended ? "is-recommended" : ""}">
+                      ${escapeHtml(item.is_recommended ? "优先推荐" : `候选 ${item.rank || index + 1}`)}
+                    </span>
+                    <span class="api-choice-api">${escapeHtml(item.api_path || "")}</span>
+                  </div>
+                  <div class="api-choice-badges">
+                    ${item.action_label ? `<span class="api-choice-badge">${escapeHtml(item.action_label)}</span>` : ""}
+                    ${typeof item.score === "number" && item.score > 0 ? `<span class="api-choice-badge">匹配分 ${escapeHtml(String(item.score))}</span>` : ""}
+                  </div>
+                </div>
+                <div class="api-choice-meta">${escapeHtml(item.description || item.name || "未命名接口")}</div>
+                ${item.recommendation_reason ? `<div class="api-choice-meta">${escapeHtml(item.recommendation_reason)}</div>` : ""}
+                <div class="api-choice-details">
+                  ${Array.isArray(item.reason_tags) && item.reason_tags.length ? `
+                    <div class="api-choice-label">推荐依据</div>
+                    <div class="api-choice-tags">
+                      ${item.reason_tags.map((tag) => `<span class="api-choice-tag">${escapeHtml(tag)}</span>`).join("")}
+                    </div>
+                  ` : ""}
+                  ${Array.isArray(item.required_params) && item.required_params.length ? `
+                    <div class="api-choice-meta">必填参数：${escapeHtml(item.required_params.join("、"))}</div>
+                  ` : `
+                    <div class="api-choice-meta">必填参数：无</div>
+                  `}
+                  ${Array.isArray(item.optional_params_sample) && item.optional_params_sample.length ? `
+                    <div class="api-choice-meta">常用筛选：${escapeHtml(item.optional_params_sample.join("、"))}</div>
+                  ` : ""}
+                  ${Array.isArray(item.output_fields_sample) && item.output_fields_sample.length ? `
+                    <div class="api-choice-meta">常见返回：${escapeHtml(item.output_fields_sample.join("、"))}</div>
+                  ` : ""}
+                  ${item.selection_hint ? `<div class="api-choice-tip">${escapeHtml(item.selection_hint)}</div>` : ""}
+                </div>
+              </div>
+              <div class="api-choice-actions">
+                <button
+                  type="button"
+                  class="tool-btn tool-primary"
+                  data-action="select-api"
+                  data-api-name="${escapeHtml(item.name || "")}"
+                  data-api-path="${escapeHtml(item.api_path || "")}"
+                  data-api-desc="${escapeHtml(item.description || "")}"
+                  data-query="${escapeHtml(originalQuery || "")}"
+                >
+                  选择这个接口
+                </button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      container.dataset.renderKind = "selection";
+      return true;
+    }
+
+    function renderMissingParamsNotice(container, missingParams = [], promptText = "") {
+      if (!container) {
+        return false;
+      }
+      if (!Array.isArray(missingParams) || !missingParams.length) {
+        container.innerHTML = "";
+        return false;
+      }
+
+      const paramsList = missingParams.map((p) => `
+        <div class="missing-param-card">
+          <div class="missing-param-top">
+            <div class="missing-param-name"><code>${escapeHtml(p.name || "")}</code></div>
+            <span class="missing-param-chip">${escapeHtml(p.type || "string")}</span>
+          </div>
+          <div class="missing-param-desc">${escapeHtml(p.description || p.name || "")}</div>
+        </div>
+      `).join("");
+
+      container.innerHTML = `
+        <div class="missing-params-notice">
+          ${promptText ? `<div class="summary-note">${escapeHtml(promptText)}</div>` : ""}
+          <div class="missing-param-list">${paramsList}</div>
+          <div class="missing-param-tip">请直接补充这些必填参数；未明确说明的非必填参数会按默认值处理。</div>
+        </div>
+      `;
+      container.dataset.renderKind = "missing_params";
+      return true;
+    }
+
+    function renderApiModeSuggestionNotice(container, originalQuery = "", promptText = "", suggestedMode = "api") {
+      if (!container) {
+        return false;
+      }
+      const query = (originalQuery || "").trim();
+      const normalizedMode = normalizeChatMode(suggestedMode || "api");
+      if (!query || !["api", "chat"].includes(normalizedMode)) {
+        container.innerHTML = "";
+        return false;
+      }
+      const targetModeLabel = getChatModeLabel(normalizedMode);
+      const buttonLabel = `切换到 ${targetModeLabel}`;
+      const sendButtonLabel = `切换并发送`;
+      const tipText = `点击后会自动切换到底部的“${targetModeLabel}”模式，并把这句原问题带回下方输入框。`;
+      const selectionHint = normalizedMode === "api"
+        ? "如果随后还要选择接口，请先确保是从候选卡片里点“选择这个接口”，这样系统才能把选中的接口信息完整带到后端。"
+        : "";
+      container.innerHTML = `
+        <div class="mode-suggestion-notice">
+          <span class="mode-suggestion-chip">建议切换模式</span>
+          ${promptText ? `<div class="summary-note">${escapeHtml(promptText)}</div>` : ""}
+          <div class="mode-suggestion-query">当前问题：${escapeHtml(query)}</div>
+          <div class="mode-suggestion-actions">
+            <button
+              type="button"
+              class="tool-btn tool-primary"
+              data-action="apply-mode-suggestion"
+              data-query="${escapeHtml(query)}"
+              data-target-mode="${escapeHtml(normalizedMode)}"
+            >
+              ${escapeHtml(buttonLabel)}
+            </button>
+            <button
+              type="button"
+              class="tool-btn tool-secondary"
+              data-action="apply-mode-suggestion-send"
+              data-query="${escapeHtml(query)}"
+              data-target-mode="${escapeHtml(normalizedMode)}"
+            >
+              ${escapeHtml(sendButtonLabel)}
+            </button>
+          </div>
+          <div class="mode-suggestion-tip">${escapeHtml(tipText)}${selectionHint ? `<br>${escapeHtml(selectionHint)}` : ""}</div>
+        </div>
+      `;
+      container.dataset.renderKind = "mode_suggestion";
+      return true;
+    }
+
+    function renderNoMatchNotice(container, promptText = "") {
+      if (!container) {
+        return false;
+      }
+      const message = (promptText || "").trim();
+      if (!message) {
+        container.innerHTML = "";
+        return false;
+      }
+      container.innerHTML = `
+        <div class="no-match-notice">
+          <span class="no-match-chip">暂未命中接口</span>
+          <div class="no-match-desc">${escapeHtml(message)}</div>
+        </div>
+      `;
+      container.dataset.renderKind = "no_match";
+      return true;
+    }
+
+    function buildRequestId() {
+      if (typeof crypto !== "undefined" && crypto && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      return `req-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function getOrCreateSessionId(refresh = false) {
+      if (!refresh) {
+        const existing = localStorage.getItem(SESSION_KEY);
+        if (existing) {
+          return existing;
+        }
+      }
+      const sessionId = buildRequestId();
+      localStorage.setItem(SESSION_KEY, sessionId);
+      return sessionId;
+    }
+
+    async function cancelRequest(requestId) {
+      if (!requestId) return;
+      try {
+        await fetch("/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ request_id: requestId }),
+          keepalive: true
+        });
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function stopCurrentStream(reasonText = "已暂停") {
+      if (!currentAbortController) return;
+      currentStopHandled = true;
+      const requestId = currentRequestId;
+      currentAbortController.abort();
+      cancelRequest(requestId);
+
+      if (currentNodes) {
+        appendMainText("\n\n" + (reasonText || "已暂停"), true);
+        hideStreamingBadge();
+        persistStepTexts(currentNodes);
+      }
+      sendBtn.textContent = "发送";
+      sendBtn.classList.remove("pause");
+      currentAbortController = null;
+      currentRequestId = null;
+      chatInput.focus();
+      saveHistory();
+    }
+
+    async function submitPresetRequest(requestPayload, displayText, chatMode) {
+      const nextMode = normalizeChatMode(chatMode || activeChatMode);
+      const normalizedPayload = typeof requestPayload === "string"
+        ? { message: requestPayload }
+        : { ...(requestPayload || {}) };
+      if (currentAbortController) {
+        return;
+      }
+      setChatMode(nextMode);
+      initAssistantTurn(displayText, { chatMode: nextMode });
+      sendBtn.textContent = "暂停";
+      sendBtn.classList.add("pause");
+      currentStopHandled = false;
+      currentRequestId = buildRequestId();
+      const localAbortController = new AbortController();
+      const localRequestId = currentRequestId;
+      currentAbortController = localAbortController;
+      try {
+        await streamChat({
+          ...normalizedPayload,
+          chat_mode: nextMode,
+          force_api_selection: !!normalizedPayload.force_api_selection
+        }, localAbortController.signal, localRequestId);
+      } catch (error) {
+        if (error.name === "AbortError") {
+          if (!currentStopHandled) {
+            appendMainText("\n\n已暂停", true);
+          }
+        } else {
+          appendMainText("\n\n❌ " + escapeHtml(error.message || "请求失败"), true);
+        }
+      } finally {
+        if (currentAbortController === localAbortController && currentRequestId === localRequestId) {
+          hideStreamingBadge();
+          persistStepTexts(currentNodes);
+          sendBtn.textContent = "发送";
+          sendBtn.classList.remove("pause");
+          currentAbortController = null;
+          currentRequestId = null;
+          chatInput.focus();
+          saveHistory();
+        }
+      }
+    }
+
+    function applyModeSuggestion(targetMode, query = "") {
+      const normalizedMode = normalizeChatMode(targetMode || "auto");
+      setChatMode(normalizedMode);
+      const text = String(query || "").trim();
+      if (text) {
+        chatInput.value = text;
+      }
+      chatInput.focus();
+      const length = chatInput.value.length;
+      if (typeof chatInput.setSelectionRange === "function") {
+        chatInput.setSelectionRange(length, length);
+      }
+      chatInput.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+
+    function applyModeSuggestionAndSend(targetMode, query = "") {
+      const text = String(query || "").trim();
+      const normalizedMode = normalizeChatMode(targetMode || "api");
+      applyModeSuggestion(normalizedMode, text);
+      if (!text || currentAbortController) {
+        return;
+      }
+      submitPresetRequest({ message: text }, text, normalizedMode);
+    }
+
+    async function streamChat(requestPayload, signal, requestId) {
+      const sessionId = getOrCreateSessionId();
+      const body = typeof requestPayload === "string"
+        ? { message: requestPayload, chat_mode: activeChatMode }
+        : { chat_mode: activeChatMode, ...(requestPayload || {}) };
+      const response = await fetch("/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ...body, request_id: requestId, session_id: sessionId }),
+        signal
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error("聊天请求失败");
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) {
+          break;
+        }
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            continue;
+          }
+          try {
+            const event = JSON.parse(trimmed);
+            handleEvent(event);
+          } catch (e) {
+            console.error("解析事件失败:", e, trimmed);
+          }
+        }
+      }
+      const tail = buffer.trim();
+      if (tail) {
+        try {
+          const event = JSON.parse(tail);
+          handleEvent(event);
+        } catch (e) {
+          console.error("解析尾部事件失败:", e, tail);
+        }
+      }
+      const originalMessage = typeof requestPayload === "string"
+        ? requestPayload
+        : ((requestPayload && requestPayload.message) || "");
+      ensureNoPlaceholderLeak(currentNodes, originalMessage);
+    }
+
+    let currentAssistantBody = null;
+    let currentNodes = null;
+
+    function initAssistantTurn(displayText, options = {}) {
+      const modeLabel = options.modeLabel || getChatModeLabel(options.chatMode || activeChatMode);
+      createMessage("user", escapeHtml(displayText || ""), { modeLabel });
+      currentAssistantBody = createMessage("assistant", buildAssistantSkeleton());
+      const card = currentAssistantBody.querySelector(".single-card") || currentAssistantBody.closest(".single-card");
+      currentNodes = {
+        card: card || currentAssistantBody,
+        assistantBody: currentAssistantBody,
+        mainContent: currentAssistantBody.querySelector('[data-step-content="1"]'),
+        mainTyped: "",
+        mainPending: "",
+        mainTimer: null,
+        currentStreamStep: 1,
+        viewStep: null,
+        routeType: "api_query",
+        displayRouteType: "api_query",
+        requestChatMode: normalizeChatMode(options.chatMode || activeChatMode),
+        hasTerminalError: false,
+        receivedFinalEvent: false,
+        stepDefaultTexts: {},
+        stepPlaceholderTexts: {},
+        stepFullTexts: {1: "", 2: "", 3: ""},
+        streamToolCalls: []
+      };
+      applyWorkflowMode(getInitialWorkflowRoute(options.chatMode || activeChatMode), currentNodes);
+      syncAllStepContents(currentNodes);
+      switchViewStep(1);
+    }
+
+    function handleEvent(event) {
+      if (!currentAssistantBody || !currentNodes) {
+        return;
+      }
+      const eventRouteType = event.route_type || (event.response && event.response.route_type) || "";
+      if (eventRouteType) {
+        applyWorkflowMode(eventRouteType, currentNodes);
+      }
+
+      if (event.type === "status") {
+        const stageMap = { intent: 1, api: 2, analysis: 3 };
+        const step = stageMap[event.stage] || 0;
+        if (step) {
+          ensureStepPlaceholder(step, event.message);
+          setProgressStep(step);
+          syncAllStepContents(currentNodes);
+        }
+      }
+
+      if (event.type === "step_change") {
+        setProgressStep(event.step);
+        return;
+      }
+      if (event.type === "llm_chunk") {
+        if (event.stage === "intent") {
+          clearStepPlaceholder(1);
+          appendMainText(event.chunk || "", false, 1);
+        }
+        if (event.stage === "api_info") {
+          clearStepPlaceholder(2);
+          const nextChunk = (event.chunk || "").trim();
+          appendMainText((hasStepContent(2) ? "\n\n" : "") + nextChunk, true, 2);
+        }
+        if (event.stage === "api_args") {
+          clearStepPlaceholder(2);
+          appendMainText(`\n\n入参:\n${event.chunk || ""}`, true, 2);
+        }
+        if (event.stage === "api_raw_result") {
+          clearStepPlaceholder(2);
+          appendMainText(`\n\n返回 JSON:\n${event.chunk || ""}`, true, 2);
+        }
+        if (event.stage === "analysis") {
+          clearStepPlaceholder(3);
+          appendMainText(event.chunk || "", false, 3);
+        }
+      }
+
+      if (event.type === "api_result") {
+        setProgressStep(2);
+        currentNodes.streamToolCalls = currentNodes.streamToolCalls || [];
+        currentNodes.streamToolCalls.push({
+          name: event.tool_name || "",
+          api_path: event.api_url || "",
+          args: event.args || {},
+          result: event.result || {},
+        });
+        if (!hasStepContent(2)) {
+          const apiLabel = event.api_url || event.tool_name || "未知接口";
+          appendMainText(`API 路径: ${apiLabel}`, true, 2);
+        }
+        const tableHost = currentNodes.card.querySelector('[data-role="table-host"]');
+        if (tableHost && event.table) {
+          renderResultTable(tableHost, event.table);
+        }
+        if (!hasStepContent(3) || isOnlyStepPlaceholder(3)) {
+          forceStepText(3, event.progress_text || "已获取接口结果，正在继续汇总数据...", true);
+        }
+      }
+
+      if (event.type === "analysis_done") {
+        const routeType = event.route_type || currentNodes.routeType || "api_query";
+        if (CHAT_ROUTE_TYPES.has(routeType)) {
+          currentNodes.currentStreamStep = 2;
+          const safeChatText = (event.analysis || "").trim()
+            || (event.thinking_raw || "").trim()
+            || "我这边暂时没生成出有效回复，你把问题再发一次试试。";
+          if (!hasStepContent(1) || isOnlyStepPlaceholder(1)) {
+            const safeThinking = (event.thinking_raw || "").trim();
+            if (safeThinking) {
+              forceStepText(1, safeThinking, true);
+            }
+          }
+          forceStepText(2, safeChatText, true);
+          forceStepText(3, currentNodes.stepDefaultTexts[3] || "本轮未调用 API。", true);
+          updateCardStepVisibility(currentNodes.card, currentNodes.viewStep || 2);
+          hideStreamingBadge();
+          ensureCompletedStepContent({
+            analysis: event.analysis || "",
+            thinking_raw: event.thinking_raw || "",
+            route_type: routeType,
+            error: ""
+          });
+          persistStepTexts(currentNodes);
+          return;
+        }
+        setProgressStep(3);
+        hideStreamingBadge();
+        const resolvedTable = resolveTableData(event.table || null, event.analysis || "");
+        const hasStructuredTable = !!resolvedTable;
+        const tableHost = currentNodes.card.querySelector('[data-role="table-host"]');
+        if (tableHost) {
+          if (hasStructuredTable) {
+            renderResultTable(tableHost, resolvedTable);
+          } else if (event.no_match_found) {
+            renderNoMatchNotice(tableHost, event.analysis || "");
+          } else if (event.requires_user_input && Array.isArray(event.missing_required_params) && event.missing_required_params.length) {
+            renderMissingParamsNotice(tableHost, event.missing_required_params, event.analysis || "");
+          } else if (event.requires_api_selection && Array.isArray(event.api_candidates) && event.api_candidates.length) {
+            renderApiSelectionCards(tableHost, event.api_candidates, event.analysis || "", event.user_input || "");
+          } else {
+            tableHost.dataset.renderKind = "empty";
+            tableHost.innerHTML = "";
+          }
+          updateCardStepVisibility(currentNodes.card, 3);
+        }
+        if (hasStructuredTable) {
+          forceStepText(3, event.analysis || "已生成结构化结果。", true);
+        } else if (event.no_match_found) {
+          forceStepText(3, event.analysis || "当前文档中未找到匹配接口。", true);
+        } else if (event.requires_user_input && Array.isArray(event.missing_required_params) && event.missing_required_params.length) {
+          forceStepText(3, event.analysis || "缺少必填参数，请补充。", true);
+        } else if (event.requires_api_selection && Array.isArray(event.api_candidates) && event.api_candidates.length) {
+          forceStepText(3, event.analysis || "匹配到相关接口，请选择一个继续。", true);
+        } else {
+          forceStepText(3, event.analysis || "暂无可展示内容。", true);
+        }
+        ensureCompletedStepContent({
+          analysis: event.analysis || "",
+          error: ""
+        });
+        persistStepTexts(currentNodes);
+      }
+
+      if (event.type === "error") {
+        currentNodes.hasTerminalError = true;
+        appendMainText("\n\n❌ " + escapeHtml(event.message || "出现错误"), true, currentNodes.currentStreamStep || 1);
+        hideStreamingBadge();
+        ensureCompletedStepContent({
+          error: event.message || "出现错误"
+        });
+        persistStepTexts(currentNodes);
+      }
+
+      if (event.type === "final") {
+        currentNodes.receivedFinalEvent = true;
+        const data = event.response || {};
+        if (data.error) {
+          currentNodes.hasTerminalError = true;
+          appendMainText("\n\n❌ " + escapeHtml(data.error), true, currentNodes.currentStreamStep || 1);
+        }
+        if (!data.error) {
+          if ((!Array.isArray(data.tool_calls_made) || !data.tool_calls_made.length) && Array.isArray(currentNodes.streamToolCalls) && currentNodes.streamToolCalls.length) {
+            data.tool_calls_made = cloneToolCallsForFinal(currentNodes);
+          }
+          hydrateAssistantCardFromFinal(data);
+        }
+        setProgressStep(currentNodes.currentStreamStep || 3);
+        hideStreamingBadge(); // 必须在 setProgressStep 之后调用，确保移除 active 脉冲
+        ensureCompletedStepContent(data);
+        persistStepTexts(currentNodes);
+        saveHistory();
+      }
+
+      syncAllStepContents(currentNodes);
+      scrollChatToBottom(false);
+      saveHistory();
+    }
+
+    async function copyById(copyId, button) {
+      const text = copyStore.get(copyId) || "";
+      try {
+        await navigator.clipboard.writeText(text);
+        const original = button.textContent;
+        button.textContent = "已复制";
+        button.classList.add("copy-ok");
+        window.setTimeout(() => {
+          button.textContent = original;
+          button.classList.remove("copy-ok");
+        }, 1200);
+      } catch (error) {
+        window.alert("复制失败，请手动复制。");
+      }
+    }
+
+    chatList.addEventListener("click", async (event) => {
+      // Handle step tab clicks (done or viewing steps)
+      const progStep = event.target.closest(".prog-step");
+      if (progStep) {
+        const step = parseInt(progStep.dataset.step);
+        const card = progStep.closest(".single-card");
+        if (!step || !card) return;
+
+        const currentStep = parseInt(card.dataset.currentStep || "3") || 3;
+        const viewStepStr = card.dataset.viewStep || "";
+        const viewStep = viewStepStr ? (parseInt(viewStepStr) || null) : null;
+
+        if (viewStep === step) {
+          card.dataset.viewStep = "";
+          if (currentNodes && currentNodes.card === card) {
+            currentNodes.viewStep = null;
+            switchViewStep(currentNodes.currentStreamStep || currentStep || 3);
+          } else {
+            switchCardViewStep(card, currentStep || 3);
+          }
+        } else {
+          card.dataset.viewStep = String(step);
+          if (currentNodes && currentNodes.card === card) {
+            currentNodes.viewStep = step;
+            switchViewStep(step);
+          } else {
+            switchCardViewStep(card, step);
+          }
+        }
+        return;
+      }
+
+      const button = event.target.closest("button[data-action]");
+
+      if (!button) {
+        return;
+      }
+
+      const action = button.dataset.action;
+
+      // Handle message-level actions (copy / delete)
+      if (action === "copy-msg") {
+        const msgEl = button.closest(".message.user");
+        if (msgEl) {
+          const bubble = msgEl.querySelector(".bubble");
+          const text = bubble ? (bubble.dataset.originalText || "") : "";
+          try {
+            await navigator.clipboard.writeText(text);
+            const orig = button.textContent;
+            button.textContent = "已复制";
+            window.setTimeout(() => { button.textContent = orig; }, 1200);
+          } catch (e) { /* ignore */ }
+        }
+        return;
+      }
+      if (action === "delete-msg") {
+        const msgEl = button.closest(".message.user");
+        if (msgEl) {
+          const next = msgEl.nextElementSibling;
+          if (next && next.classList.contains("message") && next.classList.contains("assistant")) {
+            next.remove();
+          }
+          msgEl.remove();
+          saveHistory();
+        }
+        return;
+      }
+
+      if (action === "copy-payload") {
+        await copyById(button.dataset.copyId, button);
+        return;
+      }
+
+      if (action === "select-api") {
+        const apiName = button.dataset.apiName || "";
+        const apiPath = button.dataset.apiPath || "";
+        const apiDesc = button.dataset.apiDesc || apiName || apiPath || "已选接口";
+        const originalQuery = (button.dataset.query || "").trim();
+        const displayText = originalQuery || `已选择接口：${apiDesc}`;
+        await submitPresetRequest({
+          message: displayText,
+          api_selection: {
+            name: apiName,
+            api_path: apiPath,
+            description: apiDesc
+          },
+          force_api_selection: true
+        }, displayText, "api");
+        return;
+      }
+
+      if (action === "apply-mode-suggestion") {
+        const query = (button.dataset.query || "").trim();
+        applyModeSuggestion(button.dataset.targetMode || "api", query);
+        return;
+      }
+
+      if (action === "apply-mode-suggestion-send") {
+        const query = (button.dataset.query || "").trim();
+        applyModeSuggestionAndSend(button.dataset.targetMode || "api", query);
+        return;
+      }
+
+      const widgetId = button.dataset.widgetId;
+      const state = tableStore.get(widgetId);
+      if (!state) {
+        return;
+      }
+
+      if (action === "toggle-table") {
+        state.collapsed = !state.collapsed;
+        renderTableWidget(widgetId);
+        return;
+      }
+      if (action === "copy-table-json") {
+        const payload = JSON.stringify(state.rows, null, 2);
+        const copyId = registerCopyPayload(payload);
+        button.dataset.copyId = copyId;
+        await copyById(copyId, button);
+        return;
+      }
+      if (action === "table-export-csv") {
+        exportTableCSV(widgetId, { scope: "all" });
+        return;
+      }
+      if (action === "table-export-img") {
+        exportTableImage(widgetId, { scope: "current" });
+        return;
+      }
+      if (action === "table-export-current-csv") {
+        exportTableCSV(widgetId, { scope: "current" });
+        return;
+      }
+      if (action === "table-export-all-csv") {
+        exportTableCSV(widgetId, { scope: "all" });
+        return;
+      }
+      if (action === "table-export-current-img") {
+        exportTableImage(widgetId, { scope: "current" });
+        return;
+      }
+      if (action === "table-export-all-img") {
+        exportTableImage(widgetId, { scope: "all" });
+        return;
+      }
+      if (action === "table-prev") {
+        state.page = Math.max(1, state.page - 1);
+        renderTableWidget(widgetId);
+        return;
+      }
+      if (action === "table-apply-filter") {
+        applyTableFilter(widgetId);
+        return;
+      }
+      if (action === "table-apply-page-size") {
+        applyTablePageSize(widgetId);
+        return;
+      }
+      if (action === "table-next") {
+        const totalPages = Math.max(1, Math.ceil(getFilteredRows(state).length / state.pageSize));
+        state.page = Math.min(totalPages, state.page + 1);
+        renderTableWidget(widgetId);
+      }
+    });
+
+    chatList.addEventListener("input", (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement)) {
+        return;
+      }
+      if (input.dataset.action === "table-filter") {
+        const state = tableStore.get(input.dataset.widgetId);
+        if (!state) {
+          return;
+        }
+        state.queryDraft = input.value;
+        return;
+      }
+      if (input.dataset.action === "table-page-size-custom") {
+        const state = tableStore.get(input.dataset.widgetId);
+        if (!state) {
+          return;
+        }
+        state.pageSizeCustomDraft = input.value;
+      }
+    });
+
+    chatList.addEventListener("change", (event) => {
+      const select = event.target;
+      if (!(select instanceof HTMLSelectElement) || select.dataset.action !== "table-page-size") {
+        return;
+      }
+      const state = tableStore.get(select.dataset.widgetId);
+      if (!state) {
+        return;
+      }
+      state.pageSizeDraft = Number(select.value) || 10;
+      state.pageSizeCustomDraft = "";
+    });
+
+    chatList.addEventListener("focusout", (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.dataset.action === "table-filter") {
+        applyTableFilter(target.dataset.widgetId);
+        return;
+      }
+      if (target instanceof HTMLInputElement && target.dataset.action === "table-page-size-custom") {
+        applyTablePageSize(target.dataset.widgetId);
+        return;
+      }
+      if (target instanceof HTMLSelectElement && target.dataset.action === "table-page-size") {
+        applyTablePageSize(target.dataset.widgetId);
+      }
+    });
+
+    chatForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      // If currently streaming, pause/abort
+      if (currentAbortController) {
+        stopCurrentStream("已暂停");
+        return;
+      }
+
+      const message = chatInput.value.trim();
+      if (!message) {
+        return;
+      }
+
+      initAssistantTurn(message, { chatMode: activeChatMode });
+
+      chatInput.value = "";
+      sendBtn.textContent = "暂停";
+      sendBtn.classList.add("pause");
+      currentStopHandled = false;
+      currentRequestId = buildRequestId();
+      const localAbortController = new AbortController();
+      const localRequestId = currentRequestId;
+      currentAbortController = localAbortController;
+
+      try {
+        await streamChat({
+          message,
+          chat_mode: activeChatMode
+        }, localAbortController.signal, localRequestId);
+      } catch (error) {
+        if (error.name === "AbortError") {
+          if (!currentStopHandled) {
+            appendMainText("\n\n已暂停", true);
+          }
+        } else {
+          appendMainText("\n\n❌ " + escapeHtml(error.message || "请求失败"), true);
+        }
+      } finally {
+        if (currentAbortController === localAbortController && currentRequestId === localRequestId) {
+          // 确保流结束时，无论成功还是失败，都隐藏加载状态并停止动画
+          hideStreamingBadge();
+          persistStepTexts(currentNodes);
+          
+          sendBtn.textContent = "发送";
+          sendBtn.classList.remove("pause");
+          currentAbortController = null;
+          currentRequestId = null;
+          chatInput.focus();
+          saveHistory();
+        }
+      }
+    });
+
+    function buildExportFilename(prefix, ext) {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      return `${prefix}_${stamp}.${ext}`;
+    }
+
+    function downloadTextFile(content, filename, mimeType = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportTableCSV(widgetId, options = null) {
+      const state = tableStore.get(widgetId);
+      if (!state || !state.rows.length) return;
+      const scope = options && options.scope ? options.scope : "all";
+      const { filteredRows, pageRows } = computeTablePagination(state);
+      const rows = scope === "current" ? pageRows : filteredRows;
+      if (!rows.length) return;
+      const BOM = "\uFEFF";
+      const headers = state.headers.join(",");
+      const body = rows.map((row) =>
+        state.headers.map((h) => {
+          const val = String(row[h] || "");
+          return /[",\n]/.test(val) ? '"' + val.replace(/"/g, '""') + '"' : val;
+        }).join(",")
+      ).join("\n");
+      const csv = BOM + headers + "\n" + body;
+      const filename = buildExportFilename(scope === "current" ? "current_page" : "all_data", "csv");
+      downloadTextFile(csv, filename, "text/csv;charset=utf-8");
+    }
+
+    function buildExportTableDom(headers, rows, metaText = "") {
+      const container = document.createElement("div");
+      container.style.position = "fixed";
+      container.style.left = "-100000px";
+      container.style.top = "0";
+      container.style.zIndex = "-1";
+      container.style.background = "#ffffff";
+      container.style.padding = "18px";
+      container.style.borderRadius = "14px";
+      container.style.boxShadow = "0 18px 60px rgba(15, 23, 42, 0.14)";
+      container.style.border = "1px solid rgba(148, 163, 184, 0.18)";
+      container.style.width = "1200px";
+
+      if (metaText) {
+        const meta = document.createElement("div");
+        meta.style.fontSize = "12px";
+        meta.style.color = "#64748b";
+        meta.style.fontWeight = "700";
+        meta.style.marginBottom = "10px";
+        meta.textContent = metaText;
+        container.appendChild(meta);
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      wrap.style.overflow = "visible";
+      wrap.style.maxHeight = "none";
+      wrap.style.height = "auto";
+
+      const table = document.createElement("table");
+      table.className = "result-table";
+
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      const noTh = document.createElement("th");
+      noTh.className = "row-number";
+      noTh.textContent = "#";
+      headRow.appendChild(noTh);
+      headers.forEach((h) => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      rows.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        const noTd = document.createElement("td");
+        noTd.className = "row-number";
+        noTd.textContent = String(idx + 1);
+        tr.appendChild(noTd);
+        headers.forEach((h) => {
+          const td = document.createElement("td");
+          td.textContent = String(row[h] || "");
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      container.appendChild(wrap);
+      document.body.appendChild(container);
+      return container;
+    }
+
+    function exportTableImage(widgetId, options = null) {
+      const state = tableStore.get(widgetId);
+      if (!state) return;
+      const scope = options && options.scope ? options.scope : "current";
+      const { filteredRows, pageRows, visibleStart, visibleEnd } = computeTablePagination(state);
+      const rows = scope === "current" ? pageRows : filteredRows;
+      if (!rows.length) return;
+      if (scope === "all" && rows.length > 200) {
+        const ok = window.confirm(`当前共有 ${rows.length} 行，导出图片可能较慢。仍继续吗？`);
+        if (!ok) return;
+      }
+      const metaText = scope === "current"
+        ? `导出范围：当前页（${visibleStart}-${visibleEnd}）`
+        : `导出范围：全部数据（共 ${rows.length} 行）`;
+      const exportDom = buildExportTableDom(state.headers, rows, metaText);
+
+      if (typeof html2canvas !== "undefined") {
+        html2canvas(exportDom, { backgroundColor: "#ffffff", scale: 2, scrollY: 0, scrollX: 0 }).then((canvas) => {
+          const link = document.createElement("a");
+          link.download = buildExportFilename(scope === "current" ? "current_page" : "all_data", "png");
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          exportDom.remove();
+        }).catch(() => {
+          exportDom.remove();
+          alert("导出图片失败，请重试");
+        });
+      } else {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+        script.onload = () => exportTableImage(widgetId, options);
+        script.onerror = () => alert("加载图片导出库失败，请检查网络连接");
+        document.head.appendChild(script);
+      }
+    }
+
+    chatInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    function setupCursorHalo() {
+      if (!cursorHalo) return;
+      let hideTimer = null;
+      let ticking = false;
+      const interactiveSelector = "button, textarea, input, select, .bubble, .prog-step, .panel, .header, .table-wrap";
+
+      document.addEventListener("pointermove", (event) => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          cursorHalo.style.left = `${event.clientX}px`;
+          cursorHalo.style.top = `${event.clientY}px`;
+          cursorHalo.classList.add("is-visible");
+          cursorHalo.classList.toggle("is-hovering", Boolean(event.target.closest(interactiveSelector)));
+          window.clearTimeout(hideTimer);
+          hideTimer = window.setTimeout(() => cursorHalo.classList.remove("is-visible", "is-hovering"), 900);
+        });
+      }, { passive: true });
+
+      document.addEventListener("pointerleave", () => {
+        cursorHalo.classList.remove("is-visible", "is-hovering");
+      });
+    }
+
+    updateBackgroundOrbs();
+    window.setInterval(updateBackgroundOrbs, 15000);
+    setupCursorHalo();
+
+    restoreHistory();
+    setChatMode(localStorage.getItem(MODE_KEY) || "auto", false);
+
+    chatModeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setChatMode(button.dataset.chatMode || "auto");
+      });
+    });
+
+    // Clear conversation button
+    const clearBtn = document.getElementById("clear-btn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        if (currentAbortController) {
+          const requestId = currentRequestId;
+          currentAbortController.abort();
+          cancelRequest(requestId);
+        }
+        chatList.innerHTML = "";
+        localStorage.removeItem(STORAGE_KEY);
+        getOrCreateSessionId(true);
+        currentNodes = null;
+        currentAssistantBody = null;
+        currentAbortController = null;
+        currentRequestId = null;
+
+        // 重置按钮状态
+        sendBtn.textContent = "发送";
+        sendBtn.classList.remove("pause");
+        chatInput.value = "";
+
+        // Re-add welcome message
+        restoreHistory();
+        if (!chatList.innerHTML.trim()) {
+          location.reload();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,621 @@
+## API: /open/webapi/orderapi/modifyorder/uncanrels
+描述：订单反取消
+
+入参：
+  order_ids: array, 必填, 示例值: [297802923], 内部订单号列表（最多50条）
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number    0        响应码
+  ---- data     array
+    ----        object
+      order_id   number    297802923  内部订单号
+      success    boolean   true       是否执行成功
+      message    string               错误信息（失败时返回）
+      msg        null                 预留字段
+      request_id null                 请求ID
+
+## API: /open/jushuitan/orderaddress/update
+描述：修改自有商城订单收件人信息
+
+入参：
+  o_id:               number, 必填, 示例值: 内部订单号, 内部订单号
+  shop_id:            number, 必填, 示例值: 店铺编码, 店铺编码
+  receiver_state:     string, 可选, 示例值: 广东省, 收件人-省
+  receiver_city:      string, 可选, 示例值: 广州市, 收件人-市
+  receiver_district:  string, 可选, 示例值: 天河区, 收件人-区
+  receiver_address:   string, 可选, 示例值: 某某路某某号, 收件人详细地址
+  receiver_name:      string, 可选, 示例值: 张三, 收件人姓名
+  receiver_phone:     string, 可选, 示例值: 020-12345678, 固定电话
+  receiver_mobile:    string, 可选, 示例值: 13800138000, 联系手机号
+  receiver_country:   string, 可选, 示例值: 中国, 国家
+  receiver_zip:       string, 可选, 示例值: 510000, 邮编
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number    0        响应码
+  msg           string    执行成功  响应描述
+  data          object
+    data        boolean   true     是否成功
+    code        number    0        业务码
+    issuccess   boolean   true     是否执行成功
+    msg         string    执行成功  业务描述
+
+## API: /open/jushuitan/orderaddress/update
+描述：修改自有商城订单收件人信息
+
+入参：
+  o_id:               number, 必填, 内部订单号
+  shop_id:            number, 必填, 店铺编码
+  receiver_state:     string, 可选, 收件人-省
+  receiver_city:      string, 可选, 收件人-市
+  receiver_district:  string, 可选, 收件人-区
+  receiver_address:   string, 可选, 收件人地址
+  receiver_name:      string, 可选, 收件人姓名
+  receiver_phone:     string, 可选, 联系电话
+  receiver_mobile:    string, 可选, 联系手机号
+  receiver_country:   string, 可选, 国家
+  receiver_zip:       string, 可选, 邮编
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number
+  msg           string
+  ---- data     object
+    data        boolean
+
+## API: /open/webapi/orderapi/orderinvoice/saveorderinvoicev2
+描述：修改发票信息
+
+入参：
+  bu:                  string, 必填, 业务方简称，比如：KA、OMS等等，可以自定义，建议为业务方字母缩写
+  invoices:            array,  必填, 发票信息列表
+     account:         string, 可选, 开户账号，最大长度50
+     address:         string, 可选, 地址，最大长度500
+     bank:            string, 可选, 开户行，最大长度50
+     buyerTaxNo:      string, 可选, 税号，最大长度25
+     email:           string, 可选, 邮箱，最大长度100
+     invoiceAmount:   number, 可选, 发票金额
+     invoiceKind:     string, 可选, 发票类型,可选值为: 电子普通、纸质普通、纸质增值税、电子增值税、全电普通、全电增值税
+     invoiceTitle:    string, 必填, 发票抬头，最大长度50
+     phone:           string, 可选, 电话，最大长度50
+     shopId:          number, 必填, 店铺ID
+     sold:            string, 必填, 线上单号，最大长度50
+     titleType:       string, 可选, 抬头类型，单位、个人
+     userAddress:     string, 可选, 联系人地址，最大长度500
+     userName:        string, 可选, 联系人姓名，最大长度50
+     userPhone:       string, 可选, 联系人电话，最大长度50
+     invoiceType:    string, 可选, 红票、蓝票
+     applyTime:       string, 可选, 申请时间，如：2025-12-10 15:02:55
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number            0代表成功
+  data     object
+    errors_dic  null
+    msg         null
+    request_id  null
+    code        number
+    issuccess   boolean
+    msg         string
+
+## API: /open/webapi/orderapi/modifyorder/modifyorderlc
+描述: 修改订单快递
+入参:
+  order_lcs:  订单快递信息列表，array，必填
+    oid:      订单号，number，必填，示例值：296828626
+    lc_id:    快递公司编码，string，必填，示例值：ZTO
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              string                     执行结果
+msg               string                     执行信息
+data              object
+  fail_orders     array                      失败的订单列表
+                  object
+    oid           string                     内部订单号
+    msg           string                     失败原因
+
+## API: /open/webapi/orderapi/modifyorder/saveremark
+描述: 修改订单卖家备注（按线上单号）
+入参:
+  so_id:      线上单号，string，必填，示例值：S240606144136663
+  remark:     备注内容，string，必填，示例值：jialan
+  is_append:  是否追加，boolean，必填，示例值：true
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object                    根目录
+code              number                   0表示正常
+msg               string                    错误提示文案
+data              object
+
+## API: /open/orders/modifywms/upload
+描述: 订单指定发货仓
+入参:
+  - array<object> 订单仓库信息列表，必填
+    o_id:        ERP内部订单号，number，必填
+    wms_co_id:   仓库编码，number，必填
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              string                     返回码
+issuccess         string                     是否执行成功
+msg               string                     返回信息
+
+## API: /open/jushuitan/orders/upload
+描述: 订单上传(商家自有商城、跨境线下)
+入参:
+  - array<object> 订单列表，单次最大上传50条
+    shop_id: integer，必填，店铺编号
+    oaid: string，可选，淘宝订单号标记
+    wms_co_id: integer，可选，分仓编号
+    plan_delivery_date: string，可选，最晚发货时间
+    outer_so_id: string，可选，外部交易单号
+    full_receive_en_json: string，可选，收件人密文JSON
+    receiver_mobile_en: string，可选，收件人密文手机号
+    receiver_name_en: string，可选，收件人密文姓名
+    so_id: string，必填，自研商城系统订单号
+    order_date: string，必填，订单日期
+    shop_status: string，必填，订单状态
+    shop_buyer_id: string，必填，买家账号
+    receiver_state: string，可选，收货省份
+    receiver_city: string，可选，收货城市
+    receiver_district: string，可选，收货区/街道
+    receiver_address: string，必填，收货地址
+    receiver_name: string，必填，收件人
+    receiver_phone: string，可选，联系电话（与手机二选一必填）
+    receiver_mobile: string，可选，手机（与电话二选一必填）
+    receiver_email: string，可选，收货邮箱
+    receiver_town: string，可选，收货街道
+    receiver_country: string，可选，收货国家（二字编码）
+    receiver_zip: string，可选，邮政编码
+    pay_amount: number，必填，应付金额（保留两位小数）
+    freight: number，必填，运费
+    buyer_message: string，可选，买家留言
+    referrer_id: string，可选，达人ID
+    referrer_name: string，可选，达人名称
+    remark: string，可选，卖家备注
+    shipment: string，可选，跨境买家指定物流
+    is_cod: boolean，可选，是否货到付款
+    shop_modified: string，可选，订单修改日期
+    l_id: string，可选，快递单号
+    logistics_company: string，可选，快递公司名称
+    question_desc: string，可选，订单异常描述
+    seller_flag: integer，可选，卖家标签（旗帜）
+    items: array<object>，必填，商品明细列表
+      sku_id: string，必填，商品编码
+      shop_sku_id: string，必填，店铺商品编码
+      shop_i_id: string，可选，店铺商品款式编码
+      i_id: string，可选，ERP内款号/货号
+      pic: string，可选，图片地址
+      properties_value: string，可选，商品属性
+      amount: number，必填，成交总额（保留两位小数）
+      price: number，可选，单价（保留四位小数）
+      base_price: number，必填，原价（保留两位小数）
+      qty: integer，必填，数量
+      refund_qty: integer，可选，退货数量
+      name: string，必填，商品名称
+      refund_status: string，可选，退款状态
+      outer_oi_id: string，必填，商家系统订单项主键
+      remark: string，可选，订单项备注
+      batch_id: string，可选，生产批次号
+      produced_date: string，可选，生产日期
+      is_gift: boolean，可选，是否赠品
+      bu_id: number，可选，虚拟仓编码
+      referrer_id: string，可选，达人ID
+      referrer_name: string，可选，达人名称
+    pay: object，可选，支付明细（shop_status=WAIT_BUYER_PAY时可传）
+      outer_pay_id: string，必填，外部支付单号
+      pay_date: string，必填，支付日期
+      payment: string，必填，支付方式
+      seller_account: string，必填，收款账户
+      buyer_account: string，必填，买家支付账号
+      amount: number，必填，支付总额（保留两位小数）
+    card: object，可选，发票信息（存在则name、card_id必填）
+      name: string，必填，姓名
+      card_id: string，必填，身份证号
+    send_date: string，可选，发货日期
+    labels: string，可选，多标签（逗号分隔，单标签≤10字符）
+    lc_id: string，可选，快递公司编码
+    currency: string，可选，货币代码（跨境订单必填）
+    invoice_type: string，可选，发票类型
+    invoice_title: string，可选，发票抬头
+    buyer_tax_no: string，可选，发票税号
+    invoice: object，可选，发票信息（基础配置开启后可更新）
+      address: string，可选，专票地址
+      bank: string，可选，专票银行
+      phone: string，可选，专票电话
+      account: string，可选，专票账户
+      email: string，可选，专票邮箱
+      userName: string，可选，专票人姓名
+      userPhone: string，可选，专票人电话
+      userAddress: string，可选，专票人地址
+      node: string，可选，线下备注
+    finance_data: object，可选，跨境财务数据
+      rebate_fee: number，可选，回扣金额
+      product_tax: number，可选，收入税费
+      shipping_tax: number，可选，快递税
+      other_income: number，可选，其他收入
+      voucher_from_seller: number，可选，促销优惠金额
+      platform_commission: number，可选，平台佣金
+      transition_fee: number，可选，转账费
+      transaction_fee: number，可选，交易手续费
+      opaque_bagging_fee: number，可选，支出税费
+      other_expense: number，可选，其他费用
+      creator: number，可选，业务员ID
+      creator_name: string，可选，业务员名称
+      is_o2o: boolean，可选，是否O2O零售订单（默认false）
+    order_ext: object，可选，跨境扩展信息
+      ext_datas: object，必填，扩展字段
+        door_plate: string，必填，门牌号
+        company_name: string，必填，公司名称
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              integer     0              错误码
+msg               string      执行成功        错误描述
+data              object                    数据集合
+  datas           array<object>
+    o_id          integer                   ERP内部单号（测试环境为bigint）
+    so_id         string                    线上单号
+    issuccess     boolean     true           是否成功
+    msg           string      成功           返回结果描述
+
+## API: /open/webapi/orderapi/questionorder/questions
+描述: 订单转异常
+入参:
+  o_ids:         array<number>，可选，内部订单号列表（与线上单号二选一必填，最大50个）
+  so_ids:        array<string>，可选，线上单号列表（与内部订单号二选一必填，最大50个）
+  channel:       string，可选，操作人（记录在订单日志，默认open）
+  question_type: string，必填，异常类型（支持自定义）
+  question_desc: string，可选，异常描述
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              number                   返回码
+data              object
+  success         number                   成功数量
+  fail            number                   失败数量
+  message         array<object>            转异常失败信息
+    id            number                   失败订单编号
+    msg           string                   失败信息
+
+## API: /open/jushuitan/drporder/split
+描述: 订单拆分
+入参:
+  o_id:          string，必填，内部订单号
+  split_infos:   array<array<object>>，必填，拆分信息
+    oi_id:       string，必填，订单明细号（来源于订单查询接口的子订单号）
+    qty:         number，必填，拆分数量
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+data              array<number>             拆分后的内部订单号列表
+code              string                    返回码，0表示成功
+issuccess         string                    是否执行成功
+msg               string                    返回信息
+
+## API: /open/order/remark/flag/update
+描述: 修改订单备注旗帜(会同步至平台)
+入参:
+  o_ids:        array<number>，必填，内部订单号列表（示例值：3328524）
+  remark:       string，必填，备注内容，传{ClearRemark}为清空
+  seller_flag:  string，必填，旗帜标识（0:清空,1:红旗,2:黄旗,3:绿旗,4:蓝旗,5:紫旗）
+  append_remrk: string，可选，是否追加备注，默认false
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+data              array<object>
+  order_id        string                    内部单号
+  flag            string                    是否成功
+  message         string                    执行描述
+  exception       string                    无
+  code            string                    错误码
+  issuccess       string                    是否执行成功
+  msg             string                    执行描述
+
+## API: /open/jushuitan/order/remark/upload
+描述: 修改订单卖家备注（按内部单号）
+入参:
+  o_id:        integer，必填，内部订单号
+  remark:      string，必填，卖家备注（最大长度500，默认覆盖原备注）
+  is_append:   boolean，可选，是否追加备注（true=追加，false=覆盖，默认false）
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              integer                   0代表成功
+issuccess         string                    是否成功
+msg               string                    描述信息
+
+## API: /open/order/node/soid/set
+描述: 通过订单号修改便签 | 线下备注
+入参:
+  shop_id: number，必填，店铺编号
+  items: array<object>，必填，订单修改列表（最大支持10个）
+    o_id: number，可选，内部订单号（与线上单号必填一个）
+    so_id: string，可选，线上单号（与内部订单号必填一个）
+    node: string，必填，便签/线下备注（如需入参便签，需在值后加英文冒号，且ERP需提前维护好便签）
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              number                    返回值0代表成功
+issuccess         boolean                   是否成功
+msg               string                    异常信息描述
+
+## API: /open/jushuitan/order/label/upload
+描述: 订单标签（新增/移除）
+入参:
+  o_id:           integer，必填，内部订单号（与shop_id+so_id组合不能同时为空）
+  shop_id:        integer，必填，店铺编号
+  so_id:          string，必填，线上单号（与o_id组合不能同时为空）
+  labels:         array<string>，必填，标签列表（数量0-20，单标签长度≤10，不可重复）
+  action_type:    integer，必填，操作类型（1=新增，2=移除）
+  owner_co_id:    number，可选，货主编码（改版三方仓授权需指定）
+  wms_co_id:      number，可选，仓储编码（货主授权需指定三方仓）
+  co_id:          number，可选，货主编码（新版三方仓授权需指定，负数）
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              integer                   状态码
+issuccess         boolean                   是否成功
+msg               string                    执行结果描述
+
+## API: /open/order/sent/upload
+描述: 订单发货-新
+入参:
+  items: array<object>，必填，订单发货列表
+    o_id: integer，必填，内部订单号
+    shop_id: integer，必填，店铺编号
+    so_id: string，必填，线上单号
+    lc_name: string，必填，快递公司名称
+    l_id: string，必填，快递单号（跨境物流为国际运单号）
+    lc_id: string，必填，快递公司编码（与打印模板中编码一致）
+    send_by_used_lid: boolean，可选，是否允许重复物流单号（默认false）
+    is_un_lid: boolean，可选，是否跨境物流（true时渠道信息必填）
+    tracking_code: string，可选，渠道编码
+    tracking_info: string，可选，渠道名称
+    tracking_type: number，可选，货代ID（货代设置中的ID，默认传1000）
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              integer                   错误码
+issuccess         boolean                   是否执行成功
+msg               string                    执行描述
+data              array<object>             响应数据列表
+
+## API: /open/orders/single/query
+描述: 订单查询
+入参:
+shop_id:      integer, 可选, 店铺编号
+is_offline_shop: boolean, 可选, shop_id为0且is_offline为true查询线下店铺单据
+so_ids:       array of string, 可选, 线上订单号, 与时间条件、内部单号不能同时为空, 最大限制20条
+modified_begin: string, 可选, 起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天, 与线上单号、内部单号不能同时为空
+modified_end: string, 可选, 结束时间, 和起始时间必须同时存在, 时间间隔不能超过七天, 与线上单号、内部单号不能同时为空
+date_type:    number, 可选, 修改时间订单日期
+status:       string, 可选, 订单状态
+page_index:   integer, 可选, 第几页, 从1开始
+page_size:    integer, 可选, 每页最多多少条, 最大100条
+start_ts:     integer, 可选, ts时间戳, sql server中的行版本号, 该字段查询防止分页过程中漏单, 查询条件值是大于等于的关系
+is_get_total: boolean, 可选, 是否查询总条数, 仅使用start_ts查询, 该值需要传false返回总条数, 否则影响查询效率
+o_ids:        array , 可选, 内部订单号, 与时间条件、线上单号不能同时为空
+order_flds:   array , 可选, 订单自定义查询字段
+order_item_flds: array , 可选, 订单项自定义查询字段
+order_types:  array , 可选, 订单类型
+archive:      boolean, 可选, 是否查询历史订单, false=否; true=是, 默认false
+
+出参:
+参数接口            参数类型   示例值                 说明
+                    object
+code                integer    0                      错误码
+msg                 string     执行成功                错误描述
+data                object
+  page_size         integer    2                      每页多少条
+  page_index        integer    1                      第几页
+  data_count        integer    2                      总条数
+  page_count        integer    1                      总页数
+  has_next          boolean    false                  是否有下一页
+  orders            array
+                    object
+    is_cod          boolean    false                  是否货到付款
+    l_id            string                            快递单号（发货中的订单查不到，已发货状态物流单号才会回写到订单上）
+    send_date       string                            发货日期
+    pay_date        string     2019-12-16 16:35:28    支付时间
+    freight         string     4.0                    买家支付运费，保留两位小数，单位（元）
+    first_freight   string                            跨境订单-头程运费
+    outerwms_freight string                            跨境订单-尾程运费
+    receiver_address string                           收货地址
+    receiver_district string                           区
+    wms_co_id       integer                            发货货仓编号(当值为0表示主仓)
+    logistics_company string                          快递公司
+    as_id           number                            补发换货单对应的售后单号
+    free_amount     number                            抵扣金额
+    shop_name       string     川川铺子               店铺名称
+    question_type   string     等待订单合并            问题类型，仅当问题订单时有效
+    outer_pay_id    string     20210928               外部支付单号
+    so_id           string     20210928               线上订单号，线上同步过来的订单号，最长不超过20位
+    type            string     普通订单               订单类型，普通订单；补发订单；分销Plus；供销Plus；换货订单
+    order_from      string     open                   订单来源，ERP：手工下单；COPY：复制；MERGE：合并；SPLIT：拆分；拆分还源：MOBILE：京东；IMPORT：导入；drp-s：供销推送；drp-d：分销推送；KWAISHOP：快手；微商商城；PINDUODUO：拼多多；TOUTIAOFG：头条放心购
+    status          string     Question               聚水潭订单状态 待付款: WaitPay; 发货中: Delivering; 被合并: Merged; 异常: Question; 被拆分: Split; 等供销商待仓发货: WaitOuterSent; 已付款待审核: WaitConfirm; 已审待审财务: WaitConfirmSent; 已发货: Sent; 取消: Cancelled
+    pay_amount      number                            应付订单额，保留两位小数，单位（元）
+    shop_buyer_id   string                            买家昵称
+    open_id         string                            平台买家唯一值，仅限平台已经支持的才会返回
+    shop_status     string     平台订单状态：等待买家付款=WAIT_BUYER_PAY，等待卖家发货=WAIT_SELLER_SEND_GOODS,等待买家确认收货=WAIT_BUYER_CONFIRM_GOODS,交易成功=TRADE_FINISHED,付款后交易关闭=TRADE_CLOSED,付款前交易关闭=TRADE_CLOSED_BY_TAOBAO  密码：tyuy
+    receiver_mobile string                            手机
+    receiver_phone  string                            电话
+    order_date      string     2019-12-15 18:14:26    订单日期
+    question_desc   string                            问题描述
+    receiver_city   string                            收件信息-市
+    receiver_state  string                            收件信息-省
+    receiver_name   string                            收件信息-收件人
+    o_id            integer    38852                  ERP内部订单号，聚水潭生成的订单号，唯一
+    shop_id         integer    11690153               店铺编号
+    co_id           integer    11053062               公司编号
+    remark          string                            订单备注；卖家备注
+    package_no      string                            参考号
+    warehouse_oid   string                            外部单号
+    drp_co_id_from  string                            分销商编号
+    modified        string     2021-09-28 16:08:13    最后修改时间
+    labels          string     延时发货                多标签
+    paid_amount     number                            pay节点的支付金额
+    platform_free_amount string                       营收小计：平台补贴；null值处理成了空字符串返回，实际有值的是number类型返回
+    pay_free_amount string                             营收小计：支付优惠；null值处理成了空字符串返回，实际有值的是number类型返回
+    referrer_free_amount string                       营收小计：达人优惠；null值处理成了空字符串返回，实际有值的是number类型返回
+    shop_free_amount string                            营收小计：店铺优惠；null值处理成了空字符串返回，实际有值的是number类型返回
+    currency        string                            币种
+    buyer_message   string                            买家留言
+    lc_id           string                            物流公司编码
+    cb_total_tax    string                            跨境平台税金
+    invoice_title   string                            发票抬头
+    invoice_type    string                            发票类型
+    invoice_amount  number                            发票金额
+    buyer_tax_no    string                            发票税号
+    creator_name    string                            订单业务员
+    plan_delivery_date string                          计划发货时间
+    node            string                            线下备注
+    receiver_town   string                            收件信息-街道
+    drp_co_id_to    string                            供销商编号
+    shop_site       string     商家自有商城             店铺站点信息
+    un_lid          string                            国际物流单号
+    end_time        string                            确认收货时间（仅限头条放心购、拼多多、苏宁易购、快手电商、有赞微商城，如果线上状态为取消，该时间为完结时间）
+    receiver_country string                           国家代码;（映射关系参考https://openweb.jushuitan.com/doc?docId=225）
+    receiver_zip    string                            邮编
+    seller_flag     integer                            旗帜(红旗，2黄旗，3绿旗，4蓝旗，5紫旗)
+    receiver_email  string                            收货邮箱
+    referrer_id     string                            主播id
+    referrer_name   string                            主播名称
+    created         string     2021-09-28 16:08:13    订单创建时间
+    pays            array
+                    object
+      is_order_pay  boolean    true                   是否支付
+      buyer_account string     38                     支付帐号
+      amount        number     706.0                  支付金额
+      pay_date      string     2019-12-1616:35:28     支付时间
+      outer_pay_id  string     20210928               外部支付单号
+      pay_id        string     37163                  支付单ID
+      payment       string     微信                    支付方式
+      status        string                            支付状态（None：无/未定义；WaitConfirm：待审核；Confirmed：已确认；Finished：完成；Cancelled：作废；Deleted：删除；Lock：锁定；VirtualFinished：虚拟完成；Replace：替换；Reset：重置；Reserve：预留（保留））
+      pay_type      string                            支付类型（1支付，-1退款）
+      o_id          number                            内部订单号
+    items           array
+                    object
+      is_gift       boolean    false                  是否赠品
+      sku_id        string     CY001                  原始商品编码
+      name          string     CY001                  商品名称
+      refund_status string                            申请退款的状态:未申请: none; 退款中: waiting; 退款成功: success; 退款关闭: closed
+      refund_id     string                            退款的唯一单号
+      price         number                            单价
+      outer_oi_id   string     201911                 子订单单号，商家系统订单商品明细主键，为了拆单合单时溯源，最长不超过50
+      item_status   string                            商品状态，None: 无; WaitPay: 待付款; WaitConfirm: 待审核; Question: 异常; WaitDeliver: 平台接口发货中; WaitOuterSent: 待外仓发货; Sent: 已发货; OuterSent: 外仓发货; WaitConfirmSent: 已发货待审核; Confirm: 已发货; received: 非必传; Merged: 被合并; Deleted: 删除; 用户取消: Cancelled; Replace: 发货替换(明细，非必传; S字段可以为; null, 不表示任何含义; 锁定; SentCancelled: 发货取消
+      i_id          string     001                    款式编码
+      properties_value string  CY001                  属性
+      properties    string     CY001                  属性
+      oid           integer    38852                  子订单号，最长不超过20
+      amount        number     228.45                 总额
+      shop_sku_id   string                            店铺商品编码，对应店铺商品资料平台店铺商品编码
+      show_sku_id   string     201911                 店铺商品编码，对应店铺商品资料而平台店铺商品编码
+      raw_so_id     string     20210928               原始线上单号
+      qty           integer    1                      数量
+      src_combine_sku_id string                       原组合装商品编码
+      is_pre_sale   boolean                            是否预售
+      base_price    number     223.0                  基本售价（原价）
+      sku_price     number     223.0                  商品售价
+      sku_type      string     normal                 商品类型：normal：普通商品；combine：组合商品；no_deliver：不发货
+      shop_type     string     normal                 商品类型：normal：普通商品；combine：组合商品；no_deliver：不发货
+      buyer_paid_amount number                          营收小计：买家实付（仅限ERP订单详情界面能查到的订单）
+      seller_income_amount number                       营收小计：卖家实收（仅限ERP订单详情界面能查到的订单）
+      referrer_id   string                            主播ID
+      lwh_id        string                            虚拟仓库编号
+      lwh_name      string                            虚拟仓库名
+      remark        string                            明细备注
+      produced_date string                            生产日期
+      batch_id      string                            批次号
+      item_ex_data  string                            订单扩展字段
+      skus          string                             订单明细扩展字段
+      f_weight      number                            实际重量
+      weight        number                            重量
+      ts            integer                            数据行版本号，https://docs.microsoft.com/zh-cn/sql/t-sql/data-types/rowversion-transact-sql?sp=sql-server-ver16
+      buyer_id      string                            营收小计：买家ID（系统根据shop_buyer_id生成的）
+      buyer_paid_amount string                          营收小计：买家实付（仅限ERP订单详情界面能查到的订单）
+      seller_income_amount number                       营收小计：卖家实收（仅限ERP订单详情界面能查到的订单）
+      chosen_channel string                            发货渠道（自定义之后的名称）
+      channel_name  string                            发货渠道（自定义之后的名称）
+      skc_code      string                            发货编码（自定义之后的名称）
+      chlc_code     string                            发货渠道编码（自定义之后的名称）
+      link_o_id     number                            被合并拆分的订单内部单号
+      merge_so_id   string                            合并线上订单号
+      shipment      string                            买家指定物流
+      ship_time     string                            预计送达时间
+    cb_finances    object                             订单财务数据…已废弃，可对接销售出库接口用cb_financenew节点内容
+      o_id          number                            内部订单号
+      rebate_tax    integer                            收入税费
+      product_fee   integer                            收入税费
+      shipping_tax  integer                            快递税
+      other_income  integer                            其他收入
+      voucher_commision integer                         促销优惠金额
+      platform_fee  integer                            平台佣金
+      transfer_fee integer                             转账费
+      transaction_fee integer                          交易手续费
+      cpa_expense  integer                            支出税费
+      other_bagging_fee integer                        其他费用
+      is_merge     boolean                            是否合并后订单
+      is_split     boolean                            是否拆分后订单
+      is_freight_tariff boolean                        跨境订单-头程关税
+      f_freight_other_expense number                    跨境订单-头程其他费用
+      service_charge number                            平台服务费
+      f_freight_expense number                          跨境订单-头程其他费用
+      goverment_free_amount number                      政府补贴
+
+## API: /open/order/action/query
+描述: 订单操作日志查询
+入参:
+modified_end:  string, 可选, 示例值: 2021-12-09 10:26:25, 日志结束时间(起始时间和结束时间必须同时存在, 时间间隔不能超过1天)
+page_index:    integer, 可选, 示例值: 1, 第几页, 从1开始
+page_size:     integer, 可选, 示例值: 30, 默认50, 最大不超过500
+modified_begin: string, 可选, 示例值: 2021-12-02 10:26:25, 日志起始时间(起始时间和结束时间必须同时存在, 时间间隔不能超过1天)
+o_id:          integer, 可选, 示例值: 30349451, 内部订单号
+action_name:   string, 必填, 操作类型 (对应返回数据中的name进行筛选)
+出参:
+参数接口       参数类型   示例值               说明
+               object
+code           integer    0                    错误码
+msg            string     执行成功              错误描述
+data           object
+  page_size    integer    2                    每页多少条
+  page_index   integer    1                    第几页
+  has_next     boolean    false                是否有下一页
+  datas        array
+               object
+    oa_id      integer    7908224              日志id
+    o_id       integer    2886438              订单id
+    name       string     修改备注              操作名称
+    remark     string     ->(新)               备注
+    created    string     2017-06-2814:25:24   操作时间
+    creator_name string   Selina89             Selina89
+
+## API: /open/jushuitan/orderbyoid/cancel
+描述: 订单取消-按内部单号取消
+入参:
+o_ids:       array, 必填, 内部订单号数组, 一次最大支持50条
+cancel_type: string, 必填, 示例值: 不需要了, 取消类型
+remark:      string, 可选, 备注
+出参:
+参数接口   参数类型   示例值       说明
+           object
+code       integer    0            错误码
+msg        string     执行成功      错误描述
+data       object

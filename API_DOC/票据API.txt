@@ -1,0 +1,29 @@
+## API: /open/webapi/itemapi/invoice/openimport
+描述: 修改商品基本开票信息
+入参:
+    sku_id:                 string, 必填, 商品编码
+    type:                   string, 可选, 开票分类
+    name:                   string, 可选, 开票名称
+    spec:                   string, 可选, 开票规格
+    issuing_office:         string, 可选, 开票单位
+    tax_code_short:         string, 可选, 税务编码简称
+    tax_code:               string, 可选, 税务编码
+    tax_rate_str:           string, 可选, 税率(小数, 可空)
+    tax_rate_zero_str:      string, 可选, 零税率标识(免税, 不征税, 普通零税率)
+    sale_price_str:         string, 可选, 开票基本售价(小数, 可空)
+    qty_str:                string, 可选, 开票数量(小数, 可空)
+出参:
+参数接口                      类型       示例值     说明
+code                        number              状态码
+data                        object
+  is_new_add_invoice_type   boolean             是否新增发票类型
+  error_message             string              导入数据有误
+  finish                    boolean             是否完成
+  success_count             number              成功的数量
+  fail_count                number              失败的数量
+  skip_count                number              跳过的数量
+  fail_datas                array               失败明细
+      sku_id:               string              商品编码
+      erro_type:            string              失败类型
+      msg:                  string              失败信息
+request_id                  null                请求ID

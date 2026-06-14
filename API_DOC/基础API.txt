@@ -1,0 +1,178 @@
+## API: /open/shops/query
+描述: 店铺查询
+入参:
+  page_index:  页码，整数，默认1，必填
+  page_size:   每页条数，整数，默认10，必填,上限100
+  shop_ids:    店铺编码，可选
+
+出参:
+参数接口          参数类型    示例值          说明
+----              object
+code              integer     0              错误码
+msg               string      执行成功        错误描述
+data              object
+  page_index      integer     1              第几页
+  page_size       integer     100            每页多少条
+  has_next        boolean     true           是否有下一页
+  datas           array                      店铺列表
+                  object
+    shop_id         integer    10178845       店铺编号
+    shop_name       string     HIDZMY         店铺名称
+    co_id           integer    12252          公司编号
+    shop_site       string     商家自有商城    店铺站点 (https://openweb.jushuitan.com/doc?docId=338)
+    shop_url        string                    店铺网址
+    created         string                    创建时间
+    nick            string     5084           主账号
+    session_expired string                    授权过期时间
+    session_uid     string                    会话用户编号
+    short_name      string                    店铺简称
+    group_id        number                    分组id
+    group_name      string                    分组名称
+    session_status  number                    授权状态 (0未授权 1已过期 2已授权 3无需授权)
+
+## API: /open/webapi/userapi/company/getcompanyusers
+描述：商家用户信息
+入参：
+  current_page:  number, 必填, 示例值1, 当前页
+  page_size:     number, 必填, 每页数，最大值是100
+  page_action:   number, 可选, 示例值0, 查询类型, 0:查询分页列表和总数量;1:只查询分页列表;2:只查询总数量
+  enabled:       boolean, 可选, 用户状态
+  version:       number, 可选, 版本号(默认只返回u_id, name, enabled, created, modified; 如需返回分组等信息这个值需要传2)
+  loginId:       string, 可选, 查询的登录账号
+  creatd_begin:  string, 可选, 创建开始时间
+  creatd_end:    string, 可选, 创建结束时间
+
+出参：
+参数接口      参数类型   示例值   说明
+----          object
+code          number             错误码
+msg           string             错误描述
+data          object
+  current_page string             当前页
+  page_size    string             每页数
+  count        string             总条数
+  pages        string             总页数
+  datas        array              用户数据
+               object
+    u_id           number          用户编码
+    name           string          用户名称
+    enabled        string          状态
+    created        string          创建时间
+    modified       string          修改时间
+    last_login_time string         最后登录时间
+    ug_names       array           所属分组名称
+    ug_ids         string          所属分组id
+    roles          string          角色名称列表
+    roleIds        string          角色id列表
+    pwd_modified   string          密码修改时间
+    remark         string          备注
+    empId          string          工号
+    creator        string          创建人
+    modifier       string          修改人
+requestid     string              请求ID
+
+## API: /open/wms/partner/query
+描述：仓库信息
+入参:
+  page_index:  页码，整数，默认1，必填
+  page_size:   每页条数，整数，默认30，必填
+
+出参:
+参数接口          参数类型   示例值      说明
+----              object  
+code              integer    0           错误码
+msg               string     执行成功    错误描述
+data              object
+  data_count      integer    2           总条数
+  page_count      integer    1           总页数
+  has_next        boolean    false       是否有下一页
+  page_index      integer    1           第几页
+  page_size       integer    2           每页多少条
+  datas           array                 店铺列表
+                  object
+    name            string    测试公司     分仓名称
+    co_id           integer   12252       主仓公司编号
+    wms_co_id       integer   1           分仓编号
+    is_main         boolean   false       是否为主仓，true=主仓
+    status          string                状态
+    remark1         string                对方备注
+    remark2         string                我方备注
+
+## API: /open/logisticscompany/query
+描述：物流公司查询
+入参:
+  page_index:      integer, 可选, 示例值1, 第几页，默认第一页开始
+  page_size:       integer, 可选, 示例值10, 每页多少条，默认30条，最大50条
+  modified_begin:  string,  可选, 示例值2021-1-18 00:00:00, 修改起始时间
+  modified_end:    string,  可选, 示例值2021-1-21 00:00:00, 修改结束时间
+  wms_co_id:       integer, 可选, 示例值12252, 公司编号，该值存在时查询对应公司或分仓下的启用的物流公司信息，否则查询系统内所有的物流公司信息
+
+出参:
+参数接口          参数类型   示例值                  说明
+----              object
+code              integer    0                    错误码
+msg               string     执行成功              错误描述
+data              object
+  page_index      integer    1                    第几页
+  page_size       integer    2                    每页多少条
+  has_next        boolean    false                是否有下一页
+  data_count      integer    2                    总条数
+  page_count      integer    1                    总页数
+  datas           array                            店铺列表
+                  object
+    lc_id           string     KDKY                 快递公司编码(ERP唯一)
+    lc_name         string     百世快递              快递公司
+    modified        string     2021-01-20 16:56:19  修改时间
+
+## API：/open/api/drp/inneropen/partner/channel/querymysupplier
+描述：查询我的个人的供应商列表
+入参:
+  status:           number, 可选, 示例值, 合作状态-0:待授权; 1:待审核; 2:合作中;3:已拒绝; 4:已终止
+  co_name:          string, 可选, 示例值, 供应商名称
+  supplier_co_id:   string, 可选, 示例值, 供应商编号
+  page_num:         number, 必填, 示例值1, 页数
+  page_size:        number, 必填, 示例值2, 每页数量, 最大100
+
+出参:
+参数接口          参数类型   示例值   说明
+----              object
+code              number              错误码
+msg               string              错误描述
+data              object
+  total           number              总数
+  supplier_vos    array               供应商列表
+                  object
+    status          number             合作状态-0:待授权; 1:待审核; 2:合作中;3:已拒绝; 4:已终止
+    co_name         string             供应商公司名
+    supplier_co_id  string             供应商编号
+
+## API: /open/api/drp/inneropen/partner/supplier/querymychannel
+描述：分销商查询
+入参:
+  status:           number, 可选, 示例值, 合作状态-0:待授权; 1:待审核; 2:合作中;3:已拒绝; 4:已终止
+  page_num:         number, 必填, 示例值1, 页数
+  page_size:        number, 必填, 示例值2, 每页数量, 最大100
+  updated_start:    string, 可选, 示例值, yyyy-MM-dd HH:mm:ss 修改时间开始区间(开区间, 不包含当前值)
+  updated_end:      string, 可选, 示例值, yyyy-MM-dd HH:mm:ss 修改时间结束区间(开区间, 不包含当前值)
+
+出参:
+参数接口          参数类型   示例值   说明
+----              object
+code              number              错误码
+msg               string              错误描述
+data              object
+  total           number              总数
+  channel_vos     array               分销商列表
+                  object
+    status          number             合作状态-0:待授权; 1:待审核; 2:合作中;3:已拒绝; 4:已终止
+    co_name         string             分销商公司名
+    channel_co_id   string             分销商编号
+    apply_time      string             申请时间
+    confirm_time    string             合作时间
+    bill_name       string             开单名称
+    contact_name    string             联系人名称
+    contact_phone   string             联系人手机号
+    supplier_remark string             供应商备注
+    supplier_salesman_name string       供应商业务员名称
+    dis_level       number             分销商等级
+    updated         string             修改时间

@@ -1,0 +1,510 @@
+## API: /open/webapi/cblogisticsapi/cbchannels/getuseropenlogisticsinfo
+描述: 获取用户启用的物流列表及渠道
+入参:
+（无请求参数）
+出参:
+参数接口                            类型       示例值       说明
+code                            number                  响应码
+data                            array
+  -                             object
+    delivery_id                 number                  物流商id
+    delivery_name               string                  物流商名称
+    original_delivery_code      string                  原始物流商code
+    original_delivery_name      string                  原始物流商名称
+    open_channels               array
+      -                         object
+        channel_name            string                  渠道名称
+        channel_code            string                  渠道Code
+        shorter_name            string                  自定义名称
+        sorting_code            string                  分拣码
+        channel_mappings        array
+          -                     object
+            plat_type           string                  店铺类型
+            plat_name           string                  店铺类型名称
+            plat_channel_code   string                  映射Code
+            plat_channel_name_cn string                 中文名称
+            plat_channel_name_en string                 英文名称
+            tracking_url        string                  追踪Url
+msg                             null                    异常描述
+request_id                      null                    异常描述
+
+
+## API: /open/webapi/cb/cbitem/getdeclares
+描述: 查询商品报关信息
+入参:
+sku_ids:            array of string, 可选, 商品编码列表, 最大20个
+modified_begin:     string, 可选, 修改开始时间
+modified_end:       string, 可选, 修改结束时间, 时间间隔不能超过7天
+page_size:          number, 可选, 每页多少条, 默认20, 最大50
+page_index:         number, 可选, 第几页, 从第一页开始, 默认1
+出参:
+参数接口                    类型          示例值             说明
+code                    number                          错误码
+data                    object
+  page_index            number          1               第几页
+  page_size             number          20              每页多少条
+  data_count            number          200             总数量
+  page_count            number          10              总共多少页
+  has_next              boolean         true            是否有下一页
+  data                  array                           数据
+    - 		            object
+      i_id              string          AAA             款式编码
+      sku_id            string          AAA-01          商品编码
+      declare_name_z_n  string          hat             商品名称英文
+      declare_name_e_n  string          帽子             商品名称中文
+      declare_amount    number          30              报关金额
+      is_get_price      boolean         false           是否取商品实际售价, true取实际售价, false取declareAmount
+      declare_weight    number          0.3             报关重量
+      is_get_weight     boolean         false           是否取商品重量, true取商品重量, false取declareWeight
+      hs_code           string          7606929900      海关编码
+      post_tax_num      string          000031000000001 行政税号
+      unit1             string          件               第一计量单位
+      unit2             string          套               第二计量单位
+      is_liquid         boolean         false           含非液体化妆品
+      is_battery        boolean         false           含电池
+      is_paste          boolean         false           膏体
+      is_powder         boolean         false           粉末
+      is_magnetic       boolean         false           带磁
+      is_fluid          boolean         false           液体
+      is_special_cargo  boolean         false           特货
+      other_attr        object
+        declarematerial string          棉              材质
+        declareuse      string          防寒保暖         用途
+        origin_country  string          US             原产国
+      attrinfos         array
+        - 		        object
+          name          string          粉末            属性名称
+          code          string          stive          属性编码
+          childrens     array
+            - 		    object
+              ischecked string          true                    是否启用
+      modified          string          2023-12-01 20:00:01     修改时间
+msg                     null                                    异常描述
+request_id              null                                    异常描述
+
+
+## API: /open/webapi/wmsapi/allocate/loadallocatefeepv2
+描述: 查询调拨单头程费用
+入参:
+modify_end_time:            string, 必填, 修改结束时间
+modify_start_time:          string, 必填, 修改开始时间
+page_num:                   number, 必填, 分页
+page_size:                  number, 必填, 每页条数
+io_ids:                     array , 必填, 调拨单号(时间、调拨单号、头程单号三个至少必填一个)
+first_trip_codes:           array , 必填, 头程编号(时间、调拨单号、头程单号三个至少必填一个)
+出参:
+参数接口                        类型       示例值   说明
+code                        number              错误码
+data                        object
+  allocatefee_detail_list   array
+    - 		                object
+      first_trip_code       string              头程单号
+      modify_time           string              修改时间
+      real_sent_date        string              实际发货时间
+      io_ids                array               调拨单号
+      logistics_info        array
+        - 	                object
+          logistics_name    string              物流名称+渠道
+          freight_price     number              运费
+          freight_currency  number              运费币种
+          freight_cny_rate  number              运费人民币汇率
+          tariff_price      number              关税
+          tariff_currency   string              关税币种
+          tariff_cny_rate   number              关税人民币汇率
+          other_cost_price  number              其他费用
+          other_cost_currency string              其他费用币种
+          other_cost_cny_rate number              其他费用人民币汇率
+      sku_fees                array
+        - 	                 object
+          sku_id             string              商品编码
+          freight_price      number              运费
+          tariff_price      number              关税
+          other_cost_price  number              其他费用
+          share_qty         number              分摊数量
+msg                         null                异常描述
+request_id                  null                异常描述
+
+
+## API: /open/webapi/cb/cborder/getrefunds
+描述: 跨境售后单查询
+入参:
+modified_begin:             string, 必填, 修改开始时间
+modified_end:               string, 必填, 修改结束时间
+current_page:               number, 必填, 当前页
+page_size:                  number, 必填, 每页数
+as_ids:                     array, 可选, 售后单组
+good_status:                string, 可选, 货物状态
+status:                     string, 可选, 售后单状态
+shop_status:                string, 可选, 平台状态
+so_ids:                     array , 可选, 线上单号
+shop_buyer_ids:             array , 可选, 买家账号
+o_ids:                      array , 可选, 内部订单号
+io_ids:                     array , 可选, 出库单号
+shop_id:                    number, 可选, 店铺编号
+start_ts:                   number, 可选, 开始TS
+出参:
+参数接口                        类型       示例值   说明
+code                        number              错误码
+data                        object
+  page_index                number              当前页
+  page_size                 number              分页页数
+  data_count                number              总数量
+  page_count                number              总页数
+  has_next                  boolean             是否有下页
+  data                      array              数据对象列表
+    - 		                object
+      as_id                 number              售后单号
+      as_date               string              售后时间
+      outer_as_id           string              外部售后单号
+      o_id                  string              内部单号
+      so_id                 string              线上单号
+      type                  string              售后类型
+      created               string              创建时间
+      labels                string              标签
+      creator_name          string              创建人
+      modified              string              修改时间
+      modifier_name         string              修改人
+      status                string              状态
+      shop_status           string              店铺状态
+      remark                string              备注
+      io_id                 string              出库单号
+      question_type         string              异常类型
+      warehouse             string              分仓
+      refund                string              退款金额
+      payment               string              支付方式
+      good_status           string              货物状态
+      node                  string              备注
+      order_status          string              订单状态
+      shop_buyer_id         string              店铺买家账号
+      shop_id               string              店铺id
+      receiver_name         string              收件人姓名
+      receiver_mobile       string              收件人手机
+      logistics_company     string              物流公司
+      l_id                  string              物流单号
+      wh_id                 string              仓库类型
+      drp_co_name           string              分销商id
+      wms_co_id             string              分仓id
+      confirm_date          string              确认时间
+      freight               string              运费
+      drp_co_id_from        string              分销商名称
+      drp_co_id_to          string              供销商id
+      order_type            string              订单类型
+      buyer_apply_refund    string              买家申请退款金额
+      free_amount           string              优惠
+      ts                    string              时间戳
+      co_id                 string              商家id
+      refund_items          array              退款明细
+        - 		            object
+          asi_id            number              退款明细id
+          as_id             number              售后单号
+          sku_id            string              商品编码
+          qty               string              数量
+          defective_qty     string              次品数量
+          price             string              价格
+          amount            string              金额
+          name              string              名称
+          pic               string              图片
+          type              string              售后类型
+          properties_value  string              属性
+          outer_oi_id       string              外部明细单号
+          sku_type          string              商品类型
+          r_qty             string              实退数量
+          item_sign         string              明细签名
+          box_id            string              箱号
+          combine_sku_id    string              组合装商品编码
+          receive_date      string              收货时间
+          shop_sku_id       string              店铺商品编码
+          i_id              string              款号
+          des               string              描述
+          shop_amount       string              店铺金额
+          is_gift           string              是否赠品
+msg                         null                异常描述
+request_id                  null                异常描述
+
+
+## API: /open/webapi/cbdtwapi/cbdtw/getpackageinfo
+描述: 送仓包裹返回仓
+入参:
+package_id:               string, 必填, TEMU包裹号
+出参:
+参数接口                    类型       示例值   说明
+data                    object
+  warehouse_id          string              平台收货仓ID
+  warehouse_name        string              平台收货仓名称
+code                    number              状态码
+msg                     string              返回描述
+request_id              string              请求ID
+
+
+## API: /open/webapi/cblogisticsapi/cbexpressstatement/savefee
+描述: 尾程运费回写接口
+入参:
+order_id:               integer, 必填, 内部订单号
+sale_order_id:          string, 必填, 线上单号
+currency:               string, 必填, 币种
+amount:                 number, 必填, 金额
+outerwms_weight:        number, 可选, 重量
+出参:
+参数接口                 类型       示例值       说明
+code                    number              状态码
+data                    boolean    true     返回结果
+msg                     null                异常描述
+request_id              null                异常描述
+
+
+## API: /open/webapi/globalapi/skummap/mapping
+描述: 1688商品映射推送
+入参:
+    sku_id:             string, 必填, ERP本地商品编码
+    supplier_id:        number, 必填, ERP供应商id
+    plat_offer_id:      string, 必填, 1688商品id
+    plat_spec_id:       string, 可选, 1688商品规格唯一标识
+    plat_sku_id:        string, 必填, 1688商品标识
+    url:                string, 可选, 1688商品链接
+    plat_p_v:           string, 必填, 1688平台商品规格属性
+    name:               string, 必填, 1688商品名称
+    pic:                string, 必填, 1688商品图片
+    min_order_qty:       number, 必填, 1688最小起批数
+    member_id:          string, 必填, 阿里巴巴授权店铺SessionUid
+出参:
+参数接口                    类型       示例值   说明
+code                    number              状态码
+data                    object
+  code                  number              状态码
+  msg                   string              消息
+  data                  null                数据
+msg                     null                消息
+request_id              null                请求ID
+success                 boolean             是否成功
+
+
+## API: /open/jushuitan/crossborder/forwarder/upload
+描述: 更新订单跨境物流信息
+入参:
+items:                  array , 必填
+    shop_id:            string, 必填, 店铺编号
+    o_id:               string, 必填, 内部单号
+    so_id:              string, 必填, 线上单号
+    tracking_type:      number, 可选, 类型, 默认1000
+    tracking_code:      string, 可选, 渠道编码
+    tracking_info:      string, 可选, 渠道名称
+    l_id:               string, 可选, 物流单号
+    lc_code:            string, 可选, 物流公司编码
+    pdf_url:            string, 可选, 面单pdf链接
+    tracking_no:        string, 可选, 国际运单号
+出参:
+参数接口                    类型       示例值   说明
+data                    string              返回数据
+code                    number              错误码
+issuccess               boolean             是否执行成功
+msg                     string              执行描述
+
+
+## API: /open/webapi/cb/cbfirsttrip/createfirsttrip
+描述: 创建头程单
+入参:
+out_wms:                integer, 必填, 转出仓id
+destination_wms:        integer, 必填, 目的仓id
+first_trip_type:        string, 必填, 头程类型
+out_country:            string, 可选, 起运国编码
+destination_country:    string, 可选, 目的国编码
+departure_port:         string, 可选, 起运港
+destination_port:       string, 可选, 目的港
+delivery_model:         string, 可选, 补货方式
+estimated_shipment_time: string, 可选, 预计出货时间
+estimatestock_date:     string, 可选, 预计到货时间
+pack_num:               integer, 可选, 箱数
+pack_volume_total:      number, 可选, 实际体积m³
+pack_volume_weight:     number, 可选, 实际重量kg
+pack_type:              integer, 可选, 装柜方式
+pack_size:              integer, 可选, 箱型
+pallet_number:          string, 可选, 托盘号
+cabinet_no:             string, 可选, 柜号
+declaration_company:    string, 可选, 报关公司
+attachment_urls:        array of string, 可选, 附件地址链接
+remark:                 string, 可选, 备注1
+remark2:                string, 可选, 备注2
+remark3:                string, 可选, 备注3
+remark4:                string, 可选, 备注4
+remark5:                string, 可选, 备注5
+items:                  array , 必填
+    sku_id:             string, 必填, 普通商品资料商品编码
+    qty:                integer, 必填, 头程计划数量
+    auto_cfm:           boolean, 可选, 是否自动确认头程计划(默认true)
+    is_auto_create_allocate: boolean, 可选, 是否自动创建调拨单
+出参:
+参数接口                     类型       示例值       说明
+code                        number              状态码
+data                        object
+  first_trip_code           string              头程单号
+  message                   string              创建头程计划成功，但后续步骤失败的错误消息
+  is_cfmed                  boolean             头程计划是否确认成功
+  io_id                     number              调拨单号
+msg                         null                异常描述
+request_id                  null                异常描述
+
+
+## API: /open/webapi/cb/cborder/getorders
+描述: 跨境订单查询
+入参:
+modified_begin:             string, 必填, 修改开始时间
+modified_end:               string, 必填, 修改结束时间
+current_page:               number, 必填, 页码
+page_size:                  number, 必填, 返回订单数量
+o_ids:                      array, 可选, 内部订单
+status:                     string, 可选, 订单状态
+not_status:                 string, 可选, 排除状态
+so_ids:                     array , 可选, 线上订单
+io_ids:                     array, 可选, 出库单号
+seller_flag:                string, 可选, 旗帜
+l_id:                       string, 可选, 物流单号
+cb_l_id:                    string, 可选, 跨境物流单号
+order_types:                array , 可选, 订单类型
+start_ts:                   number, 可选, 开始ts
+shop_id:                    number, 可选, 店铺编号
+shop_name:                  string, 可选, 店铺名称
+
+出参:
+参数接口                        类型       示例值   说明
+code                        number              错误码
+data                        object
+  page_index                number              页码
+  page_size                 number              每页数量
+  data_count                number              总数量
+  page_count                number              总页数
+  has_next                  boolean             是否有下页
+  data                      array              订单列表
+    -                       object
+      co_id                 number              商家id
+      o_id                  number              内部订单号
+      shop_id               number              店铺
+      so_id                 string              线上单号
+      order_date            string              采购日期
+      shop_status           string              平台状态
+      question_type         string              异常类型
+      question_desc         string              异常描述
+      status                string              状态
+      shop_buyer_id         string              买家id
+      receiver_country      string              收件人国家
+      receiver_state        string              收件人省
+      receiver_city         string              收件人市
+      receiver_district     string              收件人区
+      receiver_address      string              收件人地址
+      receiver_name         string              收件人姓名
+      receiver_mobile       string              收件人手机
+      receiver_phone        string              收件人电话
+      receiver_town         string              收件人镇
+      receiver_zip          string              收件人邮编
+      buyer_id              string              买家id
+      send_date             string              发货时间
+      pay_amount            string              应付
+      freight               string              运费
+      first_freight         string              跨境订单-头程运费
+      outerwms_freight      string              跨境订单-尾程运费
+      weight                string              重量
+      f_weight              string              实重
+      buyer_message         string              买家留言
+      remark                string              备注
+      invoice_title         string              发票
+      is_cod                boolean             是否货到付款
+      type                  string              订单类型
+      shop_site             string              站点
+      free_amount           string              优惠
+      paid_amount           string              已付
+      pay_date              string              付款时间
+      outer_pay_id          string              支付单号
+      modified              string              修改时间
+      order_from            string              订单来源
+      shop_name             string              店铺名称
+      seller_flag           string              卖家标记
+      plan_delivery_date    string              计划发货时间
+      lc_id                 string              物流编号
+      l_id                  string              物流单号
+      logistics_company     string              物流公司
+      discount_rate         string              折扣
+      tag                   string              标记
+      wms_co_id             string              分仓id
+      currency              string              币种
+      labels                string              标签
+      amount                string              金额
+      drp_co_id_from        string              分销商
+      is_split              boolean             是否拆分
+      is_merge              boolean             是否合并
+      creator_name          string              创建人
+      buyer_tax_no          string              买家税号
+      invoice_type          string              发票类型
+      sign_time             string              签收时间
+      logistics_sign_time   string              国际物流跟踪界面包裹签收时间
+      skus                  string              商品
+      card_info             string              证件信息
+      end_time              string              结束时间
+      sender_address        string              发件人信息
+      referrer_id           string              主播id
+      referrer_name         string              主播名称
+      created               string              创建时间
+      shipment              string              买家指定物流
+      open_id               string              订单
+      outer_as_id           string
+      ts                    string
+      buyer_paid_amount     string              买家应付
+      seller_income_amount  string              卖家应收
+      link_o_id             string              关联单号
+      merge_so_id           string              合并线上单号
+      outer_so_id           string              外部线上单号
+      outer_o_id            string              外部单号
+      cb_l_id               string              国际单号
+      cb_lc_code            string              渠道编码
+      l_id_last_trip        string              尾程单号
+      cb_lc_name            string              物流名称
+      chosen_channel        string              选择渠道
+      confirm_date          string              审核时间
+      declare_amount        string              申报金额
+      cb_total_tax          string              跨境税
+      freight_tax           string              运费税
+      package_no            string              包裹单号
+      warehouse_use_oid     string              仓库单号
+      platform_free_amount  string              平台优惠
+      pay_free_amount       string              支付优惠
+      shop_refer_free_amount string              店铺优惠
+      refund_amount         string              退款
+      refund_amout          string              退款金额
+      first_freight_tariff  number              跨境订单-头程关税
+      freight_other_expense number              跨境订单-头程其他费用
+      order_items           array              订单明细
+          oid               number              明细id
+          sku_id            string              商品编码
+          i_id              string              款号
+          shop_sku_id       string              店铺商品编码
+          shop_i_id         string              店铺款号
+          o_id              number              内部订单号
+          properties_value  string              属性
+          amount            string              金额
+          base_price        string              基本售价
+          price             string              单价
+          qty               string              数量
+          name              string              名称
+          refund            string              退款
+          outer_id          string              外部id
+          refund_id         string              退款单号
+          refund_status     string              退款状态
+          refund_data       string              退款状态
+          is_presale        boolean             是否预售
+          is_gift           boolean             是否赠品
+          item_status       string              明细状态
+          send_warehouse    string              发货仓
+          item_pay_amount   string              实付金额
+          referrer          string              主播
+          pic               string              商品图片
+          type              string              商品类型
+          remark            string              备注
+          src_combine_sku_id string              源组合装
+          extend_data       string              扩展信息
+          buyer_paid_amount string              买家应付
+          seller_income_amount string              卖家应收
+          product_tax       string              商品税
+          product_freight   string              商品运费
+          batch_id          string              批次id
+          produced_date     string              生产日期
+          expiration_date   string              有效期
+msg                         null                异常描述
+request_id                  null                异常描述

@@ -1,0 +1,585 @@
+
+
+
+[
+  {
+    "id": "shops-list-all",
+    "user_input": "查询所有店铺",
+    "expected_semantic": {
+      "intent": "query_list",
+      "subject": "店铺",
+      "operation": "list"
+    },
+    "expected_api": {
+      "api_path": "/open/shops/query"
+    }
+  },
+  {
+    "id": "shops-page-size",
+    "user_input": "查第1页店铺，每页10条",
+    "expected_semantic": {
+      "subject": "店铺",
+      "operation": "list",
+      "pagination": {
+        "page": 1,
+        "page_size": 10
+      }
+    }
+  },
+  {
+    "id": "shops-leading-batch-ambiguous",
+    "user_input": "先看100条店铺",
+    "expected_semantic": {
+      "subject": "店铺",
+      "needs_clarification": true
+    }
+  },
+  {
+    "id": "time-range-query",
+    "user_input": "查询最近7天的订单",
+    "expected_semantic": {
+      "subject": "订单",
+      "time_range": "non_null"
+    }
+  },
+  {
+    "id": "supplier-relation",
+    "user_input": "查商品供应商关系",
+    "expected_semantic": {
+      "subject": "商品",
+      "operation": "query"
+    }
+  },
+  {
+    "id": "api-doc-question",
+    "user_input": "店铺列表对应什么接口",
+    "expected_route_type": "api_doc_lookup"
+  },
+  {
+    "id": "supplier-relation-with-cn-id",
+    "user_input": "看看商品的供应商信息，供应商的id是4761453",
+    "expected_api": {
+      "api_path": "/open/webapi/itemapi/suppliersku/getsupplierskulist"
+    },
+    "expected_args": {
+      "supplier_id": 4761453
+    },
+    "expected_semantic": {
+      "subject": "商品",
+      "identifier": "non_null"
+    }
+  },
+  {
+    "id": "supplier-relation-with-typo-id",
+    "user_input": "看看商品的供应商信息，supper_id是4761453",
+    "expected_api": {
+      "api_path": "/open/webapi/itemapi/suppliersku/getsupplierskulist"
+    },
+    "expected_args": {
+      "supplier_id": 4761453
+    }
+  },
+  {
+    "id": "supplier-relation-with-skuid",
+    "user_input": "看商品供应商信息，skuid是SP001-黑",
+    "expected_api": {
+      "api_path": "/open/webapi/itemapi/suppliersku/getsupplierskulist"
+    },
+    "expected_args": {
+      "skuid": "SP001-黑"
+    }
+  },
+  {
+    "id": "supplier-relation-with-iid",
+    "user_input": "查询商品供应商关系，款式编码是K001",
+    "expected_api": {
+      "api_path": "/open/webapi/itemapi/suppliersku/getsupplierskulist"
+    },
+    "expected_args": {
+      "iid": "K001"
+    }
+  },
+  {
+    "id": "supplier-relation-pageing",
+    "user_input": "看看商品的供应商信息，第2页，每页50条",
+    "expected_api": {
+      "api_path": "/open/webapi/itemapi/suppliersku/getsupplierskulist"
+    },
+    "expected_args": {
+      "current_page": 2,
+      "page_size": 50
+    }
+  },
+  {
+    "id": "pack-query-with-owner-id",
+    "user_input": "查箱及仓位库存，货主编码是1001，每页100条",
+    "expected_api": {
+      "api_path": "/open/webapi/wmsapi/pack/pagequerypackanditems"
+    },
+    "expected_args": {
+      "owner_co_id": 1001,
+      "page_size": 100
+    }
+  },
+  {
+    "id": "pack-query-with-date-range",
+    "user_input": "查询箱及仓位库存，开始修改时间是2025-01-01 00:00:00，结束修改时间是2025-01-01 23:59:59",
+    "expected_api": {
+      "api_path": "/open/webapi/wmsapi/pack/pagequerypackanditems"
+    },
+    "expected_args": {
+      "modified_begin": "2025-01-01 00:00:00",
+      "modified_end": "2025-01-01 23:59:59"
+    }
+  },
+  {
+    "id": "supplier-summary-followup",
+    "user_input": "总结一下刚才结果",
+    "expected_followup": {
+      "mode": "summary"
+    }
+  },
+  {
+    "id": "supplier-row-followup",
+    "user_input": "看第2条",
+    "expected_followup": {
+      "mode": "row_lookup",
+      "contains": "第 2 条"
+    }
+  },
+  {
+    "id": "supplier-filter-followup",
+    "user_input": "只看供应商名称是华北供应商的",
+    "expected_followup": {
+      "mode": "filter",
+      "contains": "华北供应商"
+    }
+  },
+  {
+    "id": "supplier-field-followup",
+    "user_input": "第1条的供应商名称是什么",
+    "expected_followup": {
+      "mode": "field",
+      "contains": "供应商名称"
+    }
+  },
+  {
+    "id": "supplier-group-count-followup",
+    "user_input": "总结一下刚刚的结果的每个供应商的名称，包括每个供应商有多少件商品",
+    "expected_followup": {
+      "mode": "aggregate",
+      "contains": "华北供应商：2 个商品"
+    }
+  },
+  {
+    "id": "supplier-top-followup",
+    "user_input": "最多商品的供应商是谁",
+    "expected_followup": {
+      "mode": "rank_lookup",
+      "contains": "最多的是\u201c华北供应商\u201d"
+    }
+  },
+
+  {
+    "id": "greeting-hello",
+    "user_input": "你好",
+    "expected_route_type": "general_chat"
+  },
+  {
+    "id": "greeting-who-are-you",
+    "user_input": "你是谁",
+    "expected_route_type": "general_chat"
+  },
+  {
+    "id": "greeting-capability",
+    "user_input": "你能做什么",
+    "expected_route_type": "general_chat"
+  },
+  {
+    "id": "greeting-thanks",
+    "user_input": "谢谢",
+    "expected_route_type": "general_chat"
+  },
+  {
+    "id": "greeting-bye",
+    "user_input": "再见",
+    "expected_route_type": "general_chat"
+  },
+  {
+    "id": "greeting-how-to-use",
+    "user_input": "怎么使用你",
+    "expected_route_type": "general_chat"
+  },
+
+  {
+    "id": "context-what-did-i-ask",
+    "user_input": "我刚才问了什么",
+    "expected_route_type": "general_chat",
+    "route_context": {
+      "conversation": [
+        {"role": "user", "content": "帮我查一下店铺列表"},
+        {"role": "assistant", "content": "好的，我来查询店铺列表..."}
+      ]
+    }
+  },
+  {
+    "id": "context-what-does-that-mean",
+    "user_input": "刚才那个结果是什么意思",
+    "expected_route_type": "recent_result_followup",
+    "route_context": {
+      "recent_result": true
+    }
+  },
+  {
+    "id": "context-this-one-ambiguous",
+    "user_input": "这个是什么",
+    "expected_route_type": "recent_result_followup",
+    "route_context": {
+      "recent_result": true
+    }
+  },
+  {
+    "id": "context-remind-update",
+    "user_input": "对了，记得帮我更新一下仓库地址",
+    "expected_route_type": "api_query",
+    "route_context": {
+      "conversation": [
+        {"role": "user", "content": "仓库管理那边有什么功能"},
+        {"role": "assistant", "content": "仓库管理主要包括..."}
+      ]
+    }
+  },
+
+  {
+    "id": "api-doc-what-interfaces",
+    "user_input": "有哪些接口可以查询仓库",
+    "expected_route_type": "api_doc_lookup"
+  },
+  {
+    "id": "api-doc-params-needed",
+    "user_input": "查询店铺接口需要哪些参数",
+    "expected_route_type": "api_doc_lookup"
+  },
+  {
+    "id": "api-doc-how-to-call",
+    "user_input": "怎么调用物流公司查询的接口",
+    "expected_route_type": "api_doc_lookup"
+  },
+  {
+    "id": "api-doc-what-returns",
+    "user_input": "库存查询接口返回什么字段",
+    "expected_route_type": "api_doc_lookup"
+  },
+
+  {
+    "id": "ambiguous-look-at-result",
+    "user_input": "帮我看看这个结果",
+    "expected_route_type": "recent_result_followup",
+    "route_context": {
+      "recent_result": true
+    }
+  },
+  {
+    "id": "ambiguous-how-is-data",
+    "user_input": "这个数据怎么样",
+    "expected_route_type": "recent_result_followup",
+    "route_context": {
+      "recent_result": true
+    }
+  },
+  {
+    "id": "ambiguous-value-ok",
+    "user_input": "这个值有没有问题",
+    "expected_route_type": "recent_result_followup",
+    "route_context": {
+      "recent_result": true
+    }
+  },
+  {
+    "id": "ambiguous-this-one",
+    "user_input": "这个呢",
+    "expected_route_type": "recent_result_followup",
+    "route_context": {
+      "recent_result": true
+    }
+  },
+  {
+    "id": "ambiguous-how-about-that",
+    "user_input": "那怎么样",
+    "expected_route_type": "context_chat",
+    "route_context": {
+      "recent_result": true
+    }
+  },
+  {
+    "id": "ambiguous-compare-prev",
+    "user_input": "和上一轮相比有变化吗",
+    "expected_route_type": "recent_result_followup",
+    "route_context": {
+      "recent_result": true
+    }
+  },
+
+  {
+    "id": "failure-typo-query",
+    "user_input": "查寻殿铺",
+    "expected_semantic": {
+      "subject": "店铺"
+    }
+  },
+  {
+    "id": "failure-garbled",
+    "user_input": "asdf1234!@#",
+    "expected_route_type": "general_chat"
+  },
+  {
+    "id": "failure-very-short",
+    "user_input": "查",
+    "expected_route_type": "general_chat"
+  },
+  {
+    "id": "failure-noun-only",
+    "user_input": "店铺",
+    "expected_semantic": {
+      "subject": "店铺"
+    }
+  },
+  {
+    "id": "failure-just-number",
+    "user_input": "123",
+    "expected_route_type": "general_chat"
+  },
+
+  {
+    "id": "multi-param-shop-active",
+    "user_input": "查询所有生效的店铺，每页显示50条",
+    "expected_api": {
+      "api_path": "/open/shops/query"
+    },
+    "expected_semantic": {
+      "subject": "店铺",
+      "operation": "list"
+    }
+  },
+  {
+    "id": "multi-param-warehouse-p3",
+    "user_input": "看第3页仓库，每页10条",
+    "expected_api": {
+      "api_path": "/open/wms/partner/query"
+    }
+  },
+  {
+    "id": "multi-param-supplier-all",
+    "user_input": "查全部供应商，每页200条",
+    "expected_api": {
+      "api_path": "/open/api/drp/inneropen/partner/channel/querymysupplier"
+    }
+  },
+  {
+    "id": "multi-param-logistics-name",
+    "user_input": "搜索物流公司名称包含顺丰的",
+    "expected_api": {
+      "api_path": "/open/logisticscompany/query"
+    }
+  },
+  {
+    "id": "multi-param-user-paging",
+    "user_input": "查看所有用户，第1页，每页100条",
+    "expected_api": {
+      "api_path": "/open/webapi/userapi/company/getcompanyusers"
+    }
+  },
+
+  {
+    "id": "write-upload-shop",
+    "user_input": "上传店铺数据",
+    "expected_semantic": {
+      "subject": "店铺",
+      "action_family": "write"
+    }
+  },
+  {
+    "id": "write-new-category",
+    "user_input": "新增商品分类",
+    "expected_semantic": {
+      "subject": "商品",
+      "action_family": "write"
+    }
+  },
+  {
+    "id": "write-update-inventory",
+    "user_input": "修改库存数据",
+    "expected_semantic": {
+      "subject": "库存",
+      "action_family": "write"
+    }
+  },
+  {
+    "id": "delete-confirm",
+    "user_input": "删除这个供应商",
+    "expected_semantic": {
+      "subject": "供应商"
+    }
+  },
+
+  {
+    "id": "page-first-three-pages",
+    "user_input": "查前3页的店铺数据",
+    "expected_semantic": {
+      "subject": "店铺"
+    }
+  },
+  {
+    "id": "page-all-warehouses",
+    "user_input": "查询全部仓库",
+    "expected_semantic": {
+      "subject": "仓库",
+      "operation": "list"
+    }
+  },
+  {
+    "id": "page-continue",
+    "user_input": "继续",
+    "expected_followup": {
+      "mode": "pagination"
+    },
+    "skip_dimensions": ["api", "args", "semantic", "route"]
+  },
+  {
+    "id": "page-next-page",
+    "user_input": "下一页",
+    "expected_followup": {
+      "mode": "pagination"
+    },
+    "skip_dimensions": ["api", "args", "semantic", "route"]
+  },
+  {
+    "id": "page-explicit-range",
+    "user_input": "查第2到5页的供应商信息",
+    "expected_api": {
+      "api_path": "/open/api/drp/inneropen/partner/channel/querymysupplier"
+    }
+  },
+
+  {
+    "id": "synonym-shops-stores",
+    "user_input": "给我看看所有门店",
+    "expected_api": {
+      "api_path": "/open/shops/query"
+    },
+    "max_rank": 3
+  },
+  {
+    "id": "synonym-shops-online",
+    "user_input": "列出网店信息",
+    "expected_api": {
+      "api_path": "/open/shops/query"
+    },
+    "max_rank": 3
+  },
+  {
+    "id": "synonym-products-goods",
+    "user_input": "查下货品资料",
+    "expected_semantic": {
+      "subject": "商品",
+      "operation": "query"
+    }
+  },
+  {
+    "id": "synonym-warehouse-brief",
+    "user_input": "看下仓的情况",
+    "expected_semantic": {
+      "subject": "仓库"
+    }
+  },
+  {
+    "id": "synonym-inventory-stock",
+    "user_input": "目前在库的货有多少",
+    "expected_semantic": {
+      "subject": "库存"
+    }
+  },
+  {
+    "id": "synonym-supplier-provider",
+    "user_input": "合作的供货商有哪些",
+    "expected_api": {
+      "api_path": "/open/api/drp/inneropen/partner/channel/querymysupplier"
+    }
+  },
+
+  {
+    "id": "followup-page-scroll",
+    "user_input": "往下翻",
+    "expected_followup": {
+      "mode": "pagination"
+    },
+    "skip_dimensions": ["api", "args", "semantic", "route"]
+  },
+  {
+    "id": "followup-count-total",
+    "user_input": "一共多少条",
+    "expected_followup": {
+      "mode": "count"
+    },
+    "skip_dimensions": ["api", "args", "semantic", "route"]
+  },
+  {
+    "id": "followup-sort-price",
+    "user_input": "按成本价从高到低排",
+    "expected_followup": {
+      "mode": "sort"
+    },
+    "skip_dimensions": ["api", "args", "semantic", "route"]
+  },
+  {
+    "id": "followup-last-page",
+    "user_input": "翻到最后一页",
+    "expected_followup": {
+      "mode": "pagination"
+    },
+    "skip_dimensions": ["api", "args", "semantic", "route"]
+  },
+
+  {
+    "id": "phrasing-shop-casual",
+    "user_input": "店铺都有哪些啊",
+    "expected_api": {
+      "api_path": "/open/shops/query"
+    }
+  },
+  {
+    "id": "phrasing-shop-formal",
+    "user_input": "请帮我检索所有店铺信息",
+    "expected_api": {
+      "api_path": "/open/shops/query"
+    }
+  },
+  {
+    "id": "phrasing-warehouse-detail",
+    "user_input": "帮我看看目前有哪些仓库可以用",
+    "expected_api": {
+      "api_path": "/open/wms/partner/query"
+    }
+  },
+  {
+    "id": "phrasing-supplier-brief",
+    "user_input": "供应商列表",
+    "expected_api": {
+      "api_path": "/open/api/drp/inneropen/partner/channel/querymysupplier"
+    }
+  },
+  {
+    "id": "phrasing-logistics-informal",
+    "user_input": "快递公司都有啥",
+    "expected_api": {
+      "api_path": "/open/logisticscompany/query"
+    }
+  },
+  {
+    "id": "phrasing-inventory-check",
+    "user_input": "帮我看下现在库存情况",
+    "expected_semantic": {
+      "subject": "库存"
+    }
+  }
+]

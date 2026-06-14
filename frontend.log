@@ -1,0 +1,16 @@
+
+> jst_rag_frontend@0.0.0 dev
+> vite
+
+
+  [32m[1mVITE[22m v8.0.14[39m  [2mready in [0m[1m183[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5160[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://198.18.0.1:[1m5160[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.176.1:[1m5160[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.110.54:[1m5160[22m/[39m
+[2m10:49:59[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: ResizeObserver loop completed with undelivered notifications.
+[39m > ../../../@vite/client:531:50
+
+[2m14:11:09[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/AdminDashboard.vue, /src/views/AdminDashboard.vue?vue&type=style&index=0&scoped=996bf7cb&lang.css[22m
+[2m14:11:25[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/views/AdminDashboard.vue, /src/views/AdminDashboard.vue?vue&type=style&index=0&scoped=996bf7cb&lang.css[22m

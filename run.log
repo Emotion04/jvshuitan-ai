@@ -1,0 +1,7 @@
+cd D:\WCode\jst-ai\jst_rag_bot
+..\.venv\Scripts\python.exe app.py
+
+  前端启动
+
+cd D:\WCode\jst-ai\jst_rag_frontend
+npm run dev

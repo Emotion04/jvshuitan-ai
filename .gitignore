@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+jst_rag_bot/result_archives/
+jst_rag_bot/traces/
+*.json.gz
+.env

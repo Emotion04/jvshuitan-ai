@@ -1,0 +1,149 @@
+## API: /open/other/inout/query
+描述: 其它出入库查询
+入参:
+modified_begin:         string, 可选, 修改起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天
+modified_end:           string, 可选, 修改结束时间, 和起始时间必须同时存在, 时间间隔不能超过七天
+so_ids:                 array of string, 可选, 指定线上订单号, 和时间段不能同时为空, 最多50个
+types:                  array of string, 可选, 单据类型, 其它退货, 其它出库, 其它进仓
+status:                 string, 可选, 单据状态, Confirmed生效, WaitConfirm待审核, OuterConfirming外部确认中, Cancelled取消, Delete作废
+page_index:             integer, 可选, 第几页, 从第一页开始, 默认1
+page_size:              integer, 可选, 每页多少条, 默认30, 最大50
+wms_co_id:              integer, 可选, 分仓编号
+io_ids:                 array of number, 可选, 出仓单号列表, 最多50个
+date_type:              number, 可选, 日期类型, 0修改时间, modified; 2出入库时间 io_date, 未传入时默认为0
+start_ts:               integer, 可选, 时间戳, sql server中的行版本号, 该字段查询防止分页过程中漏单, 如果使用时间查询只需要跟分页条件共用, 其它条件都不传
+owner_co_id:             integer, 可选, 货主编码(三方仓商家不传货主默认查自身数据, 若查所有货主需传: 2147483647)
+
+出参:
+参数接口                 类型    示例值                       说明
+code                 integer   0                            错误码
+msg                  string    执行成功                      错误描述
+data                 object
+  page_size          integer   30                           每页多少条
+  page_index         integer   1                             第几页
+  data_count         integer   2                            总条数
+  page_count         integer   1                            总页数
+  has_next           boolean   false                        是否有下一页
+  datas              array                                  数据集合
+    - 		         object
+      io_id          integer   809069                       出仓单号
+      io_date        string    2021-04-16 11:31:43          单据日期
+      status         string    WaitConfirm                  单据状态
+      so_id          string                                 线上单号
+      type           string    其它出库                      单据类型
+      f_status       string                                 财务状态
+      warehouse      string    JP主仓                        仓库名称
+      receiver_name  string                                 收货人
+      receiver_mobile string                                收货人手机
+      receiver_state string                                 收货人省
+      receiver_city  string                                 收货人市
+      receiver_district string                              收货人区
+      receiver_address string                               收货人地址
+      wh_id          integer   1                            仓库编号(主仓=1, 销退仓=2, 进货仓=3, 次品仓=4, 自定义1仓=6, 自定义2仓=7, 自定义3仓=8)
+      remark         string                                 备注
+      modified       string    2021-04-16 11:31:43          修改时间
+      created        string                                 创建时间
+      labels         string                                 多标签
+      wms_co_id      integer   12252                        分仓编号
+      creator_name   string    开发测试-开放平台                创建人
+      wave_id        number                                 拣货批次号
+      drop_co_name   string                                 出库类型
+      inout_user     string                                 其它出入库人员
+      l_id           string                                 快递单号
+      lc_id          string                                 物流公司编码
+      logistics_company string                              物流公司
+      lock_wh_id     number                                 虚拟仓编码
+      lock_wh_name   string                                 虚拟仓名称
+      items          array                                  商品集合
+        - 		     object
+          ioi_id      integer   1660955                     子单号
+          sku_id      string    #JLIS_107                   商品编码
+          name        string    20215088馈绘连衣裙560191-颜色攻红尺寸-4XL      商品名称
+          unit        string                                 单位
+          properties_value string    颜色攻红尺寸-4XL           颜色及规格
+          qty         integer           1                       数量
+          cost_price  number                                    成本单价
+          cost_amount number    0.0                             总成本价
+          i_id        string    84255818830                     款式编码
+          remark       string                                   商品备注
+          io_id       integer   809069                          出仓单号
+          sale_price  number    1999.0                          单价
+          sale_amount number    1999.0                          金额
+          batch_id    string                                    批次号, 需开启相关业务配置
+          product_date string                                   批次日期, 需开启相关业务配置
+          supplier_id string                                    供应商编号, 需开启相关业务配置
+          expiration_date string                                有效期至, 需开启相关业务配置
+        batchs          array                                   批次集合
+          - 		    object
+            batch_no    string                                  批次号
+            sku_id      string                                  商品编码
+            qty         integer                                  数量
+            product_date string                                 批次日期
+            supplier_id string                                  供应商编号
+            supplier_name string                                 供应商名称
+            ioi_id      number                                  子单号
+        sns             array                                   唯一码集合
+          - 		    object
+            sku_id      string                                  商品编码
+            sn          string                                  SN码
+            ts          integer                                  时间戳
+
+
+## API: /open/jushuitan/otherinout/upload
+描述: 新建其它出入库
+入参:
+is_confirm:             boolean, 必填, 是否确认单据, 默认false
+excute_confirming:      boolean, 可选, 是否审核单据, 默认false
+wms_co_id:              integer, 可选, 分仓编号或者三方仓编码
+type:                   string, 必填, 出入库类型, in是入库(其它退货), out是出库(其它出库)
+external_id:            string, 必填, 外部单号(单据上传成功之后对应页面线上单号)
+warehouse:              integer, 可选, 仓库编号(主仓=1, 销退仓=2, 进货仓=3, 次品仓=4, 自定义仓)
+remark:                 string, 可选, 备注, 不能传空值
+drp_co_name:            string, 可选, 出库类型
+items:                  array of object, 必填, 商品列表(最大支持上传1000条)
+  sku_id:               string, 必填, 商品编码
+  sku_sns:              array of string, 可选, 唯一码集合(如需使用请在基础设置开启唯一码和序列号)
+  qty:                  integer, 必填, 数量(必须大于0)
+  supplier_id:          number, 可选, 内部供应商编码
+  batch_id:             string, 可选, 批次单号(需开启相关配置)
+  produced_date:        string, 可选, 生产日期(需开启相关配置)
+  expiration_date:      string, 可选, 有效期至(需开启相关配置)
+  sale_price:           number, 可选, 商品单价
+  cost_price:           number, 可选, 成本价
+  receiver_name:        string, 可选, 收件人姓名
+  receiver_mobile:      string, 可选, 收件人手机号
+  receiver_state:       string, 可选, 收件地址省
+  receiver_city:        string, 可选, 收件地址市
+  receiver_district:    string, 可选, 收件地址区县
+  receiver_address:     string, 可选, 收件详细地址
+labels:                 array of string, 可选, 多标签(总长度不能超过200)
+lock_wh_id:             integer, 可选, 虚拟仓编号
+lock_wh_name:           string, 可选, 虚拟仓名称
+lc_id:                  string, 可选, 物流公司编码
+l_id:                   string, 可选, 物流单号
+logistics_company:      string, 可选, 物流公司名称
+is_return:              boolean, 可选, 默认true, 只有当type为in的时候生效
+
+出参:
+参数接口                    类型       示例值            说明
+code                    integer   0                 错误码
+msg                     string                      错误描述
+data                    object
+  data                  object
+    external_id         string    202003251816      外部单号
+    io_id               integer   327084            系统内部单号
+
+
+## API: /open/jushuitan/otherinout/cancel
+描述: 其它出入库状态变更
+入参:
+io_ids:                 array of string, 可选, 出仓单号, 与线上单号不能同时为空, 两者都存在时取io_ids, 最多20个
+so_ids:                 array of string, 可选, 线上单号, 与出仓单号不能同时为空, 两者都存在时取io_ids, 最多20个
+wms_co_id:              number, 可选, 分仓单据需传入分仓编号
+operate_type:           string, 可选, 操作: 1=审核, 2=取消审核, 3=作废, 4=确认生效(如果不传默认3作废操作)
+
+出参:
+参数接口                    类型       示例值   说明
+code                     integer             错误码
+issuccess                boolean             true代表成功
+msg                      string              执行描述

@@ -1,0 +1,363 @@
+## API: /open/orders/out/simple/query
+描述: 销售出库查询
+入参:
+shop_id:         integer, 可选, 店铺编码
+is_offline_shop: boolean, 可选, 是否线下店铺; shop_id为0, is_offline_shop为true查询线下店铺单据
+status:          string, 可选, 单据状态: WaitConfirm待出库,Confirmed已出库,Delete作废, Cancelled取消(订单发货中取消订单), OuterConfirming外部发货中,Archived已结算
+modified_begin:  string, 可选, 修改起始时间; 和线上单号不能同时为空; tips:时间不能超过七天, 和线上单号不能同时存在, 时间间隔不能超过七天, 建议使用时间排序增量查询的方式
+modified_end:    string, 可选, 修改结束时间; 和线上单号不能同时为空, 时间间隔不能超过七天, 和线上单号不能同时为空
+so_ids:          array, 可选, 指定线上单号, 次时间段不能同时为空, 最大50
+  - 		     string, 可选, 线上单号
+page_index:      integer, 可选, 第几页, 从第一页开始, 默认1
+page_size:       integer, 可选, 每页多少条, 默认30, 最大50
+wms_co_id:       integer, 可选, 分仓编码
+o_ids:           array, 可选, 内部单号, 最大50条, 与时间条件不能同时为空
+  - 		     string, 可选, 内部单号
+l_ids:           array, 可选, 物流单号, 不超过20条
+  - 		     string, 可选, 物流单号
+wave_ids:        array, 可选, 拣货批次号; 不超过50条, 与时间条件不能同时为空
+  - 		     number, 可选, 拣货批次号
+start_ts:        integer, 可选, 时间戳, sql server中的行版本号, 该字段查询防止分页过程中漏单
+is_get_total:    boolean, 可选, 是否查询总条数, 默认true, 如果使用start_ts查询, 该值传false否则影响查询效率
+io_ids:          array, 可选, 出库单号列表(商家维度下出库单全局唯一值), 最大50
+      - 		 string, 可选, 出库单号
+owner_co_id:     integer, 可选, 货主
+is_get_cfinance: boolean, 可选, 是否获取跨境财务信息
+is_get_cblogistic: boolean, 可选, 是否获取跨境物流信息
+date_type:       number, 可选, 时间类型: 0修改时间modified, 2出库时间io_date, 未传入时默认为0
+drp_co_id:       number, 可选, 分销商编码(如查询该添加, 时间查询条件限制跨度为1天)
+out_flds:        array, 可选, 出库单自定义查询字段
+  - 		     string, 可选, 字段集合, 例如volume,package_owner_co_id等
+inout_flds:      array, 可选, 交易号, 包含主、客货号, 普通客户单
+  - 		     string, 可选, 字段集合, 例如volume,package_owner_co_id等
+archive:         boolean, 可选, 是否查询归档数据; true查询归档; false或不传默认未归档
+出参:
+参数接口            类型       示例值   说明
+code                integer   0        错误码
+msg                 string    执行成功  错误描述
+data                object
+  page_size         integer   30       每页多少条
+  page_index        integer   1        第几页
+  data_count        integer   2        总条数
+  page_count        integer   1        总页数
+  has_next          boolean   false    是否有下一页
+  datas             array
+    co_id           integer   11053062   公司编号
+    shop_id         integer   11690153   店铺编码
+    io_id           integer   166        出库单号(商家维度下出库单全局唯一值)
+    o_id            integer   36008      内部单号
+    so_id           string    3425786782368239 线上单号
+    created         string    2021-09-16T14:05:07 创建时间
+    modified        string    2021-09-23T15:07:58 修改时间
+    status          string    Confirmed  状态: WaitConfirm待出库,Confirmed已出库,Delete作废(订单发货中取消订单), Cancelled取消(订单发货前撤销已发货), OuterConfirming外部发货中,Archived已结算
+    order_type      string    普通订单    订单类型: 普通订单; 补发订单; 分销plus; 换货plus; 换货订单
+    invoice_title   string               发票抬头
+    shop_buyer_id   string               买家昵称/线下客户
+    open_id         string               平台买家唯一值, 仅支持天猫, 抖音, 快手
+    receiver_country string               国家
+    receiver_state  string               省
+    receiver_city   string               市
+    receiver_district string              区
+    receiver_town   string               街道
+    receiver_address string               地址
+    receiver_name   string               收件人姓名
+    receiver_phone  string               收件人手机
+    receiver_mobile string               收件人电话
+    buyer_message string                买家留言
+    remark          string               备注
+    is_cod          boolean   false    是否货到付款
+    pay_amount      number    706.0    应付金额
+    l_id            string    202109231507 物流单号
+    io_date         string    2021-09-23T15:07:58 出库时间
+    lc_id           string    SF       快递公司编码
+    stock_enabled   string    on       是否启用库存管理
+    drp_co_id_from  string               分销商编号
+    labels          string               订单标签
+    paid_amount     number    706.0    订单支付详情中的支付金额
+    free_amount     number    0.0      优惠金额
+    buyer_paid_amount number              买家实付(仅限订单详情收小计能看到的数据的平台)
+    seller_income_amount number          卖家实收(仅限订单详情收小计能看到的数据的平台)
+    f_volume        string               实测体积
+    freight         number    4.0      买家支付运费
+    first_freight   string               跨境订单-头程运费
+    outerwms_freight string              跨境订单-尾程运费
+    weight          number    0.0      预估重量
+    f_weight        number               实际重量
+    merge_so_id     string               合并订单号
+    wms_co_id       integer   11053062  分仓编号
+    owner_oid       number               三方仓模式下货主内部出库单号
+    business_staff  string    川桦      业务人员
+    currency        string               货币类型
+    pay_date        string    2019-12-16T16:35:28 付款日期
+    logistics_company string    顺丰速运  物流公司名称
+    wave_id         integer              拣货批次号
+    seller_flag     integer              旗帜(1红旗, 2黄旗, 3绿旗, 4蓝旗, 5紫旗)
+    gov_supplier_name string              实际销售公司
+    government_free_amount number          国补金额
+    order_staff_id  integer   12854967  订单业务员编号
+    order_staff_name string    川桦      订单业务员名称
+    node            string               线下订单
+    first_freight_tariff string            跨境订单-头程关税
+    f_freight_other_expense number          跨境订单-其他费用
+    items           array
+      io_i_id       integer   198      子单号
+      pic           string               图片
+      sku_id        integer   s111001  商品编码
+      qty           integer   1        数量
+      name          string    SKUAI    商品名称
+      properties_value string  SKUA1    颜色规格
+      sale_price    number    223.0    销售单价
+      io_i_price    number    223.0    单价
+      sale_amount   number    223.0    金额
+      i_id       string               款式编码
+      unit          string               商品单位
+      sale_base_price number   223.0    原价
+      combine_sku_id string               组合装商品编码
+      is_gift       boolean   false    是否赠品
+      outer_io_id   string               子订单号, 商家系统订单明细主键为了拆单合并时溯源, 最长不超过50, 保持唯一
+      raw_so_id     string               原始线上订单号
+      batch_id      string               批次号, 若开启改了系统中相关业务项需配置
+      product_date  string               批次日期, 系统中相关业务项需配置
+      supplier_id   integer              供应商编号
+      supplier_name string               供应商名称
+      expiration_date string              有效期至, 系统中相关业务项需配置
+      buyer_paid_amount number              买家实付
+      seller_income_amount number          卖家实收
+      total_qty     number    1.6      总用量
+      clusterInfos  array               订单的子单信息
+        l_id        string               出库单单号
+        logistics_company string          物流公司名称
+        lc_id       string               物流公司编码
+        f_weight    number               子单实际重量
+      batchs        array               生产批次集合
+        batch_no    string               批次号
+        lot_id      string               出库单号
+        sku_id      number               商品编码
+        qty         integer              数量
+        product_date string               批次日期
+        supplier_id integer               供应商编号
+        supplier_name string              供应商名称
+        expiration_date string              有效期至
+      sns           array               唯一码集合
+        sku_id      string               商品编码
+        sn          string               唯一码
+        so          string               唯一码
+        certificate_no string              国检MEI码, 国检箱唯一码
+        is_pack_en  boolean              是否开箱, true=是开箱
+        is_pack_opened boolean            是否开箱, true=是开箱
+        batch_id    string               生产批次号(仅开启唯一生产批次溯源流程下有效)
+        produce_date string               生产日期(仅开启唯一生产批次溯源流程下有效)
+        expiration_date string            有效期至(仅开启唯一生产批次溯源流程下有效)
+        is_print_express boolean           快递单已打印
+        is_print_pick boolean             订单已打印
+      shop_name     string               店铺名称
+      ts           integer              xd4ac行版本号, sql-server中的行版本号, 防止分页查询漏单(如get_total为true时, 该字段会被自动忽略)
+      shipment      string               跨镜订单买家指定物流(is_get_cblogistic=true返回)
+      deliver_name  string               跨镜订单买家指定方式(is_get_cblogistic=true返回)
+      channel_name  string               跨镜订单渠道名称(is_get_cblogistic=true返回)
+      packing_no    string               参考号
+      warehouse_oid string               外部单号
+      ch_finances   object               跨境订单财务数据(废弃)
+        order_currency_code string          订单币种
+        currency_code string               新币种
+        rate         number               汇率
+        order_to_usd string               内部订单号
+        currency_to_usd string              汇率
+        rate_date    string               汇率对应的日期
+        profit       string               利润金额(百分比)
+        net_amount   string               净利润(百分比)
+        income_group string               收入分组
+        expense_group string              平台支出分组的费用项
+        income_exp_total string            收入+支出的费用项
+        expense_exp_total string            平台支出的费用项
+        erp_expense_group string           ERP支出分组的费用项
+        refund_group string               退款的费用项
+        refund_total string               退款总额
+
+## API: /open/orders/wms/sent/upload
+描述: 出库发货
+入参:
+items: array
+  - object
+    io_id:      integer, 必填, 示例值:3542344, 出库单号, ERP内部单号, 系统【销售出库单】页面中出库单号
+    lc_name:    string, 必填, 示例值:国通快递, 快递公司, 最大30
+    l_id:       string, 必填, 示例值:20211202-2, 快递单号, 最大50; 如果选择了跨境物流表示国际运单号
+    lc_id:      string, 必填, 示例值:OTHER.DOOR, 快递公司代码
+    wms_co_id:  integer, 可选, 发货仓编码
+    is_un_lid:  boolean, 可选, 是否跨境物流; true渠道信息必填
+    tracking_code: string, 可选, 渠道编码
+    tracking_info: string, 可选, 发货渠道
+    tracking_type: number, 可选, 货代id(货代设置中的ID); 默认值可以传1000
+    items: array, 可选, 需要唯一码出库的商品节点
+      - 		    object
+        sku_id:     string, 可选, 商品编码
+        sn_list:    array, 可选, 唯一码列表
+          - 	    string, 可选, 唯一码
+        sn_exts:    array, 可选
+          - 		object
+            sn:     string, 可选, 唯一码
+            imei:   string, 可选, imei码(多个逗号隔开)国补场景传
+            batch_id:   string, 可选, 批次号(非精细化, 非生产批次商家, 需开启开关; 不开启生产批次管理下, 支持生产批次记录到跟踪信息写入的批次信息才会生效)
+            produced_date:  string, 可选, 生产日期
+            expiration_date:    string, 可选, 有效期
+        batch_list: array, 可选, 批次节点, 需要开启基础设置; 不开启生产批次管理下, 支持生产批次记录到跟踪信息
+          - 		object
+            batch_id: string, 必填, 生产批次号
+            produced_date: string, 必填, 生产日期
+            expiration_date: string, 必填, 有效期至
+            qty: number, 必填, 数量
+            io_i_id: number, 必填, 出库单明细编号
+出参:
+参数接口   类型       示例值   说明
+code       integer   0        错误码
+msg        string    执行成功  错误描述
+data       object
+  data      array
+    - 		object
+      msg       string           执行结果
+      issuccess boolean          是否成功
+      o_id      integer          出库单号
+
+## API: /open/purchaseout/query
+描述: 采购退货查询
+
+入参:
+page_index:    integer, 可选, 示例值:1, 第几页, 从第一页开始, 默认1
+page_size:     integer, 可选, 示例值:30, 每页多少条, 默认30, 最大50
+modified_begin: string, 可选, 示例值:2021-12-03 00:00:00, 起始时间, 和结束时间必须同时存在, 时间间隔不能超过七天, 与线上单号不能同时为空
+modified_end:  string, 可选, 示例值:2021-12-10 00:00:00, 结束时间, 和起始时间必须同时存在, 时间间隔不能超过七天, 与线上单号不能同时为空
+so_ids:        array, 可选, 指定线上单号, 和时间段不能同时为空
+  - 	string, 可选, 线上单号
+status:        string, 可选, 示例值:Confirmed, 单据状态: Confirmed=生效, WaitConfirm=待审核, Creating=草稿, Cancelled=作废, Confirming=已确认, Archive=归档
+io_ids:        array, 可选, 采购退货单号列表, 最大30
+  - 	string, 可选, 采购退货单号
+date_type:     number, 可选, 0修改时间modified, 2出库时间io_date, 未传入时默认为0
+owner_co_id:   number, 可选, 货主编码(三方仓模式下各仓储查询货主的单据)
+
+出参:
+参数接口   	        类型       示例值   说明
+code                integer   0        错误码
+msg                 string    执行成功  错误描述
+data                object
+  page_size         integer   30       每页多少条
+  page_index        integer   1        第几页
+  data_count        integer   2        总条数
+  page_count        integer   1        总页数
+  has_next          boolean   false    是否有下一页
+  datas             array
+    io_id           integer   741752   退货单号
+    io_date         string    2021-03-25 10:22:37 退货日期
+    created_po_id   number              返修退货关联采购单
+    status          string    WaitConfirm 状态: Confirmed=生效, WaitConfirm=待审核, Creating=草稿, Cancelled=作废, OuterConfirming外部确认中, Delete=取消
+    so_id           string              线上单号
+    f_status        string              财务状态: WaitConfirm=待审核, Confirmed=已审核
+    warehouse       string    JP主仓    仓库名
+    receiver_name   string    爱牙库    收货人名称
+    receiver_mobile string    1         收货电话
+    receiver_state  string    1         收件人省
+    receiver_city   string    2         收件人市
+    receiver_district string    3         收件人区
+    receiver_address string              收件人地址
+    wh_id           integer   1         仓库编号: 1=主仓, 2=销退仓, 3=进货仓, 4=次品仓
+    remark          string    质检退货  备注
+    modified        string    2021-03-25 15:32:36 修改时间
+    po_id           integer   4862      采购单号
+    wms_co_id       string    12252     分仓编号
+    seller_id       integer   245       供应商ID
+    seller_name     string              供应商名称
+    labels          string              标记/多标签
+    wave_id         number              拣货批次号
+    logistics_company string              物流公司
+    free_amount     number              税率
+    lc_id           string              物流公司编号
+    l_id            string              物流单号
+    archived        string              财务审核日期
+    creator_name    string    开发测试-开放平台 创建人
+    lock_wh_id      number              虚拟仓编号
+    lock_wh_name    string              虚拟仓名称
+    out_io_id       string              外部单号
+    items           array
+      ioi_id       integer   350395    明细id
+      sku_id       string    CLJ-6     商品编码
+      name         string    1         商品名称
+      properties_value string    26        属性
+      tax_rate     number    101       税率
+      qty          integer   1         数量
+      cost_price   number    10.0      单价
+      cost_amount  number    1010.0    金额
+      i_id         string    CU-6      款式编码
+      remark       string              备注
+      io_id        integer   741752    退货单号
+      co_id        integer   12252     公司编号
+      batch_no     string              批次号, 系统中相关业务项需配置
+      batchs       array               生产批次集合
+        batch_no    string               批次号
+        ioi_id      string               子单号
+        sku_id      string               商品编码
+        qty         integer              数量
+        product_date string               批次日期
+        supplier_id integer               供应商编号
+        supplier_name string              供应商名称
+      sns           array               唯一码集合
+        sku_id      string               商品编码
+        sn          string               唯一码
+
+## API: /open/jushuitan/purchaseout/cancel
+描述: 采购退货取消
+入参:
+io_ids:             array, 可选, 出仓单号, 与线上单号不能同时为空, 两者都存在时取io_ids, 最多20个
+  - 	            integer, 可选, 采购退货单ID
+so_ids:             array, 可选, 线上单号, 与出仓单号不能同时为空, 两者都存在时取io_ids, 最多20个
+  - 	            string, 可选, 线上单号
+出参:
+参数接口   		    类型       	示例值   	 说明
+code       		    integer            		 错误码
+issuccess  		    boolean           		 true代表成功
+msg        		    string              		执行描述
+
+## API: /open/webapi/wmsapi/purchaseout/createbatch
+描述: 生成采购退货单-支持批量
+入参:
+items: array
+    is_confirm:     boolean, 可选, 示例值:true, 是否确认生效
+    type:           number, 可选, 退货类型(传默认为0: 普通退货 0; 普通退货, 1: 质检退货, 2: 返修退货)
+    external_id:    string, 必填, 示例值:22320021254575881, 外部采购退货单单号
+    supplier_id:    number, 必填, 示例值:123126, 供应商id
+    po_id:          number, 可选, 示例值:26917, 采购单id(当此值大于0且type为0时将强制修改type为1)
+    wms_co_id:      number, 可选, 示例值:10177593, 仓储方id(分仓或者老板版三方仓)
+    create_in_owner: boolean, 可选, 默认值: false, 货主登录仓储方为三方仓时, 单据生成在货主端, 传true时与is_confirm=true互斥
+    warehouse:      number, 可选, 仓库编号: 主仓=1, 销退仓=2, 进货仓=3, 次品仓=4, 自定义4仓=6, 自定义5仓=10, 自定义6仓=11, 自定义7仓=12, 自定义8仓=13, 自定义9仓=14, 自定义10仓=15; 不传默认进货仓
+    labels:         array, 可选, 多标签
+      - 	        string, 可选, 标签值
+    receiver_mobile: number, 可选, 收件电话
+    receiver_state: string, 可选, 收件人省
+    receiver_city: string, 可选, 收件人市
+    co_id:          number, 可选, 示例值:10160748, 货主(正数)
+    receiver_name:  string, 可选, 收件人姓名
+    receiver_district: string, 可选, 收件人区
+    receiver_address: string, 可选, 收件人地址
+    lc_id:          string, 可选, 物流公司编码
+    l_id:           string, 可选, 物流单号
+    lock_wh_id:     number, 可选, 运营云仓编码
+    remark:         string, 可选, 备注
+    items:          array, 必填, 商品列表
+        sku_id:         string, 必填, 示例值:0012, 商品编码
+        sku_sn:         array, 可选, 唯一码集合, 系统中需要开启相关配置(对应erp基础设置开启商品唯一码)
+          - 	        string, 可选, 示例值:"A0011204004","A0011204005"
+        qty:            number, 必填, 示例值:1, 数量
+        price:          number, 可选, 单价
+        supplier_id:    number, 可选, 内部供应商编码
+        batch_id:       string, 可选, 批次单号, 系统中需开启相关配置(对应erp基础设置开启生产批次管理, 如果是分仓数据 分仓也需要开启)
+        produced_date:  string, 可选, 生产日期, 系统中需开启相关配置(对应erp基础设置开启生产批次管理, 如果是分仓数据 分仓也需要开启)
+        remark:         string, 可选, 明细备注
+        tax_rate:       integer, 可选, 税率
+出参:
+参数接口               类型       示例值   说明
+code                string             状态码
+msg                 string             消息
+request_id          string             请求ID
+data                object
+  external_id       string           外部采购退货单单号
+  io_id             integer          采购退货单单号
+  is_success        boolean          是否成功
+  msg               string           消息

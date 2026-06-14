@@ -1,0 +1,207 @@
+## API: /open/inventory/query
+描述：商品库存查询
+
+入参：
+  wms_co_id:       integer, 可选, 分仓公司编号（0为总库存）
+  page_index:      integer, 必填, 页码，从1开始
+  page_size:       integer, 必填, 每页条数（默认30，最大100）
+  modified_begin:  string, 可选, 修改起始时间，与结束时间间隔≤7天
+  modified_end:    string, 可选, 修改结束时间，与起始时间间隔≤7天
+  sku_ids:         string, 可选, 商品编码列表（逗号分隔，最多100个）
+  has_lock_qty:    boolean,可选, 是否查询库存锁定数
+  names:           string, 可选, 商品名称列表（逗号分隔，最多100个）
+  i_ids:           string, 可选, 款式编码列表（逗号分隔）
+  ts:              integer,可选, 时间戳（防漏单，使用后无需时间查询条件）
+
+出参：
+  参数接口      参数类型   说明
+  ----          object
+  code          integer   错误码，0为成功
+  msg           string    错误描述
+  data          object
+    page_size     integer   每页条数
+    page_index    integer   当前页码
+    has_next      boolean   是否有下一页
+    inventorys array   数据集合
+        sku_id             string   商品编码
+        ts                 integer  时间戳
+        i_id               string   款式编码
+        qty                integer  主仓实际库存
+        order_lock         integer  订单占有数
+        pick_lock          integer  仓库待发数
+        virtual_qty        integer  虚拟库存
+        purchase_qty       integer  采购在途数
+        return_qty         integer  销退仓库存
+        in_qty             integer  进货仓库存
+        defective_qty      integer  次品库存
+        modified           string   修改时间（可作为下次查询起始时间）
+        min_qty            integer  安全库存下限
+        max_qty            integer  安全库存上限
+        lock_qty           integer  库存锁定数（仅has_lock_qty=true时返回）
+        name               string   商品名称
+        customize_qty_1~3  integer  自定义仓1/2/3库存
+        allocate_qty       integer  调拨在途数
+        sale_refund_qty    number   销退在途数（需配置开启）
+
+## API: /open/inventory/count/query
+描述：库存盘点查询
+
+入参：
+  page_index:      integer, 可选, 示例值: 1, 页码，从1开始，默认1
+  page_size:       integer, 可选, 示例值: 30, 每页条数，默认30，最大50
+  modified_begin:  string, 可选, 示例值: 2021-12-02 00:00:00, 修改起始时间（与结束时间间隔≤7天，与盘点单号不能同时为空）
+  modified_end:    string, 可选, 示例值: 2021-12-09 00:00:00, 修改结束时间（与起始时间间隔≤7天，与盘点单号不能同时为空）
+  io_ids:          string, 可选, 示例值: 3535290,3539256, 盘点单号列表（逗号分隔，最多50个，与时间段不能同时为空）
+  status:          string, 可选, 示例值: Confirmed, 盘点单状态（WaitConfirm/Confirmed/Archive/Cancelled/Delete）
+  owner_co_id:     integer, 可选, 示例值: 2147483647, 货主编码（三方仓商家不传默认查自身数据，查询所有货主需传指定值）
+
+出参：
+  参数接口      参数类型   示例值     说明
+  ----          object
+  code          integer    0        错误码，0为成功
+  msg           string     执行成功  错误描述
+  data          object
+    page_size     integer    2        每页条数
+    page_index    integer    1        当前页码
+    data_count    integer    2        总条数
+    page_count    integer    1        总页数
+    has_next      boolean    false    是否有下一页
+    datas          array
+                          object
+        type              string   盘点      单据类型
+        io_id             integer  805097    盘点单号
+        io_date           string   2021-04-13 13:52:54  单据日期
+        status            string   Confirmed  盘点单状态
+        warehouse         string   JP主仓    仓库名称
+        creator_name      string   开发测试-开放平台  创建人
+        remark            string             备注
+        wh_id             integer  1         仓库编号（主仓=1，销退仓=2，进货仓=3，次品仓=4）
+        wms_co_id         integer  12252     分仓编号
+        modified          string   2021-04-13 13:52:54  修改时间
+        ---- items        array
+          ----            object
+            io_id         integer  805097    盘点单号
+            ioi_id        integer  1649226   子单号
+            sku_id        string   #JLJS_100 商品编码
+            i_id          string             款式编码
+            name          string   20215088喷绘连衣裙... 商品名称
+            properties_value string  颜色:绿色;尺寸:XL  颜色及规格
+            r_qty         integer  20        盘点后数量
+            qty           integer  10        盈亏数量
+            batch_id      string   20211103   批次号（获取需配置系统业务项）
+            product_date  string   2021-11-03 00:00:00  批次日期（获取需配置系统业务项）
+            supplier_id   integer  4761453   供应商编号（获取需配置系统业务项）
+            expiration_date string  2021-11-30 00:00:00  有效期至（获取需配置系统业务项）
+            ---- batchs   array
+              ----        object
+                batch_no  string             批次号
+                sku_id    string             商品编码
+                qty       integer            数量
+                product_date string           批次日期
+                supplier_id integer           供应商编号
+                supplier_name string           供应商名称
+                expiration_date string         有效期至
+                ioi_id    string             子单号
+            ---- sns      array
+              ----        object
+                sku_id    string             商品编码
+                sn        string             唯一码
+                qty       number             盈亏数
+            f_status      string   Confirmed  财审状态（WaitConfirm/Confirmed）
+            lock_wh_id    number             虚拟仓编码
+            lock_wh_name  string             虚拟仓名称
+            labels        string             标记|多标签
+
+## API: /open/jushuitan/inventoryv2/upload
+描述：库存盘点-修改库存
+
+入参：
+  wms_co_id:       integer, 可选, 示例值: 10158015, 仓库编码，不填默认主仓
+  type:            string, 可选, 示例值: check, 盘点类型（check:全量盘点/覆盖模式；adjust:增量盘点/追加模式，默认adjust）
+  is_confirm:      boolean, 可选, 示例值: false, 是否自动确认单据，默认false
+  so_id:           string, 必填, 示例值: 20220617, 外部单号（自定义唯一值，不可重复）
+  warehouse:       string, 必填, 示例值: 1, 仓库类型（主仓=1，销退仓=2，进货仓=3，次品仓=4，自定义仓=6/7/8）
+  remark:          string, 可选, 示例值: 备注内容, 盘点备注
+  bin:             string, 可选, 示例值: A-1-1, 仓位（开启精细化管理有效且必填）
+  default_type:    string, 可选, 示例值: Default, 暂存位类型（开启精细化管理有效且必填，可选Default/Pick/None）
+  items:           array,  必填, 示例值: [],  商品明细（最大500条）
+    ---- object
+      qty:          integer, 必填, 示例值: 20, 盘点数量
+      sku_sns:      array,  可选, 示例值: [],  唯一码集合（type=adjust时不支持传唯一码）
+      sku_id:       string, 必填, 示例值: 001, 商品编码
+      supplier_id:  number, 可选, 示例值: 4761453, 供应商编号
+      batch_id:     string, 可选, 示例值: 20211103, 批次号（开启商品批次开关时必填）
+      produced_date: string, 可选, 示例值: 2021-11-03 00:00:00, 生产日期（1970-01-01~3000-01-01范围内）
+      expiration_date: string, 可选, 示例值: 2021-11-30 00:00:00, 有效期至（1970-01-01~3000-01-01范围内）
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number    0        状态码，0表示成功
+  issuccess     boolean   true     执行结果
+  msg           string    执行成功  执行结果描述信息
+  ---- data     object
+    ---- data   object
+      msg       string    执行成功  执行结果
+      so_id     string    20220617  外部单号
+      io_id     number    805097    盘点单号
+
+## API: /open/webapi/itemapi/iteminventory/batchupdatewmsvirtualqtys
+描述：导入/更新虚拟库存
+
+入参：
+  wms_co_id:       number, 必填, 示例值: 10160280, 分仓编码
+  sku_and_qty:     array,  必填, 示例值: [],  商品明细（最多1000条）
+    ---- object
+      sku_id:      string, 必填, 示例值: 商品编码, 商品编码
+      qty:         number, 必填, 示例值: 商品数量, 商品数量
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          string    响应码
+  msg           string    响应描述信息
+  data          string    响应数据
+
+## API: /open/webapi/wmsapi/pack/pagequerypackanditems
+描述：箱及仓位库存批量查询
+
+入参：
+  page_index:      integer, 可选, 示例值: 1, 页码，默认第一页
+  page_size:       integer, 可选, 示例值: 500, 单页条数，最多500
+  sku_ids:         array,  可选, 示例值: [],  商品编码列表
+  wms_co_id:       integer, 可选, 示例值: 10160280, 仓储方，默认为授权账号
+  owner_co_id:     integer, 可选, 示例值: 货主ID, 货主编码
+  pack_type:       string, 可选, 示例值: Bin, 仓位类型（Bin=仓位库存/DefaultPack=暂存位/Pack=装箱库存）
+  modified_begin:  string, 可选, 示例值: 2025-01-01 00:00:00, 开始修改时间
+  modified_end:    string, 可选, 示例值: 2025-01-01 23:59:59, 结束修改时间
+  is_load_all_wms: boolean,可选, 示例值: false, 是否查询全仓（false时wms_co_id返回null）
+  pack_item_id_begin: number, 可选, 示例值: 1, 自增序列号（用于全量拉取数据，不支持结合时间条件使用）
+
+出参：
+  参数接口      参数类型   示例值   说明
+  ----          object
+  code          number    0        响应码
+  ---- data     object
+    page_index    number    1        当前页码
+    page_size     number    500      当前单页大小
+    data_count    number    1000     数据总条数
+    page_count    number    2        总页数
+    has_next      boolean   true     是否有下一页
+    ---- data    array
+      ----        object
+        pack_id          string    P001     箱号
+        pack_item_id     number    1001     自增序列号
+        wh_id            number    1        仓库ID
+        pack_type        string    Bin      仓位类型
+        bin              string    A-1-1    仓位
+        bin_group        null              仓位分组
+        sku_id           string    001      商品编码
+        qty              number    100      数量
+        batch_id         string    B202501  生产批次号
+        supplier_id      number    1001     供应商ID
+        produced_date    null              生产日期
+        expiration_date  null              到期日
+        wms_co_id        number    10160280 分仓编码
+        msg              null              响应信息
+        request_id       null              请求ID
