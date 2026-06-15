@@ -11,9 +11,9 @@ except ImportError:
     pass
 
 # ===================== 聚水潭配置 =====================
-JST_APP_KEY = 'your_app_key'
-JST_APP_SECRET = 'your_app_secret'
-JST_ACCESS_TOKEN = 'your_access_token'
+JST_APP_KEY = os.environ["JST_APP_KEY"]
+JST_APP_SECRET = os.environ["JST_APP_SECRET"]
+JST_ACCESS_TOKEN = os.environ["JST_ACCESS_TOKEN"]
 JST_HOST = 'https://openapi.jushuitan.com'
 
 # ===================== 本地Ollama配置 =====================
@@ -40,7 +40,7 @@ SESSION_TTL_SECONDS = 24 * 60 * 60
 MYSQL_HOST = os.environ.get("JST_MYSQL_HOST", "127.0.0.1")
 MYSQL_PORT = int(os.environ.get("JST_MYSQL_PORT", "3306"))
 MYSQL_USER = os.environ.get("JST_MYSQL_USER", "root")
-MYSQL_PASSWORD = os.environ.get("JST_MYSQL_PASSWORD", "123456")
+MYSQL_PASSWORD = os.environ["JST_MYSQL_PASSWORD"]
 MYSQL_DATABASE = os.environ.get("JST_MYSQL_DATABASE", "db_jushuitan")
 MYSQL_CHARSET = os.environ.get("JST_MYSQL_CHARSET", "utf8mb4")
 MYSQL_TABLE_PREFIX = os.environ.get("JST_MYSQL_TABLE_PREFIX", "t_")

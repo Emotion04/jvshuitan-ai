@@ -32,9 +32,9 @@ FEISHU_VERIFY_TOKEN = ""
 FEISHU_BOT_URL = "https://open.feishu.cn/open-apis/im/v1/messages"
 
 # 聚水潭配置（固定不变）
-JST_APP_KEY = 'your_app_key'
-JST_APP_SECRET = 'your_app_secret'
-JST_ACCESS_TOKEN = 'your_access_token'
+JST_APP_KEY = 'your_app_key'          # 从聚水潭开放平台获取
+JST_APP_SECRET = 'your_app_secret'    # 从聚水潭开放平台获取
+JST_ACCESS_TOKEN = 'your_access_token'  # 从聚水潭开放平台获取
 JST_HOST = 'https://openapi.jushuitan.com'
 ALLOW_JST_API = ["/open/shops/query"]  # API白名单
 
